@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # shellcheck shell=bash
+# shellcheck disable=SC2034  # EXT_DIR est consommé par les autres modules sourcés.
 # Tahoe Kit — extensions GNOME Shell
 
 EXT_DIR="$HOME/.local/share/gnome-shell/extensions"

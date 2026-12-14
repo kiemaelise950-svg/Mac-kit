@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # shellcheck shell=bash
+# shellcheck disable=SC2034  # Couleurs consommées par les autres modules sourcés.
 # Tahoe Kit — utilitaires communs
 
 # --- Couleurs (désactivées si pas de terminal ou NO_COLOR) ----------------

@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # shellcheck shell=bash
+# shellcheck disable=SC2034  # PF_* sont consommés par bin/tahoe et les autres modules.
 # Tahoe Kit — vérifications système (préflight)
 
 PF_ERRORS=()

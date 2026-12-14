@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Tahoe Kit — installateur macOS Tahoe pour Ubuntu 26.04
+# shellcheck disable=SC2034  # Variables partagées avec les modules lib/*.sh sourcés.
 set -Eeuo pipefail
 
 SELF="$(readlink -f "${BASH_SOURCE[0]}")"
@@ -312,7 +313,7 @@ main_menu() {
       cmd_install
       ;;
     3)
-      cmd_verify
+      verify_run || true
       if ask_yesno "Réparer maintenant ?" n; then
         cmd_repair
       fi

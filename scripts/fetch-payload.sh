@@ -26,8 +26,8 @@ command -v jq >/dev/null || fail "jq requis"
 
 # EGO est parfois servi par un nœud au certificat incorrect : on réessaie.
 fetch_ego_json() {
-  local url="$1" out="$2" attempt
-  for attempt in 1 2 3 4 5; do
+  local url="$1" out="$2"
+  for _ in 1 2 3 4 5; do
     if curl -fsS --http1.1 --retry 2 --retry-delay 1 --max-time 20 "$url" -o "$out"; then
       return 0
     fi
@@ -39,7 +39,7 @@ fetch_ego_json() {
 # --- Extensions GNOME ------------------------------------------------------
 fetch_ext() {
   local uuid="$1"
-  local info version download file url
+  local version download file url
 
   fetch_ego_json \
     "https://extensions.gnome.org/extension-info/?uuid=${uuid}&shell_version=${SHELL_VERSION}" \

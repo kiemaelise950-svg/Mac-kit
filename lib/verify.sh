@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # shellcheck shell=bash
+# shellcheck disable=SC2015  # A && v_pass || v_fail est volontaire : v_pass renvoie toujours 0.
 # Tahoe Kit — vérification de l'installation (doctor)
 
 V_PASS=0
