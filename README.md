@@ -1,0 +1,182 @@
+# Tahoe Kit
+
+Installe un bureau **macOS Tahoe** complet sur **Ubuntu 26.04**, en une ligne,
+avec retour à Ubuntu d'origine tout aussi simple.
+
+> Projet non officiel, sans affiliation avec Apple. Les thèmes utilisés sont
+> sous licence GPL-3 ; les fonds d'écran Apple ne sont jamais redistribués.
+
+## Installation
+
+```bash
+curl -fsSL https://github.com/TON-USER/tahoe-kit/releases/latest/download/i \
+  -o /tmp/tahoe && bash /tmp/tahoe
+```
+
+Le script télécharge un paquet versionné, **vérifie son SHA-256**, puis ouvre un
+menu numéroté. Aucune commande à retenir.
+
+### Ce que tu obtiens
+
+| Composant | Détail |
+|---|---|
+| Thème GTK | MacTahoe (dark, accents, shell inclus) |
+| Icônes | MacTahoe |
+| Curseur | MacTahoe-dark |
+| Dock | Dash2Dock Animated, bas, flottant, masquable au bord de l'écran |
+| Flou | Blur my Shell — panneau et menus Liquid Glass |
+| Réduction | Magic Lamp, intégré au dock |
+| Réglages rapides | Quick Settings Tweaks |
+| Lanceur | ULauncher + thème Liquid Glass (Super+Espace) |
+| Navigateur | Thème Firefox façon Safari |
+| Police | Inter installée, interface en Ubuntu Sans 11 (échelle 1.22) |
+| Écran de connexion | GDM Tahoe |
+| Fond | dégradé bleu Tahoe généré localement (aucun asset Apple) |
+
+### Profil appliqué par défaut
+
+- Dock masquable, révélé par le bord inférieur, icônes arrondies et réduites.
+- Panneau supérieur et menus en **Liquid Glass**.
+- Curseur `MacTahoe-dark`, thème et icônes MacTahoe.
+- Interface en **Ubuntu Sans 11**, échelle **1.22**, horloge 24 h avec date,
+  pourcentage de batterie affiché.
+- Boutons de fenêtre à gauche, double-clic sur le titre pour agrandir.
+- ULauncher sur **Super+Espace** via un raccourci personnalisé.
+- Fond d'écran bleu dégradé le jour, indigo la nuit.
+
+L'échelle 1.22 correspond au profil de référence. Si tu préfères une taille
+standard, lance simplement :
+
+```bash
+gsettings set org.gnome.desktop.interface text-scaling-factor 1.0
+```
+
+## Menu
+
+```
+1) Installer Tahoe complet (recommandé)
+2) Installer Tahoe sans le GDM
+3) Vérifier / réparer l'installation
+4) Revenir à Ubuntu d'origine
+5) Quitter
+```
+
+Chaque question a une valeur par défaut : **Entrée** suffit.
+
+## Prérequis
+
+- Ubuntu **26.04** (LTS), GNOME Shell **50**, Wayland
+- 10 Go libres minimum (25 Go pour un snapshot Timeshift)
+- Accès réseau pour les composants absents du payload
+- `sudo` pour les paquets et le GDM (demandé une seule fois)
+
+Le script refuse de tourner en root et refuse les versions non supportées
+(`--ignore-os` pour forcer, à tes risques).
+
+## Sécurité et réversibilité
+
+- `--dry-run` : affiche tout sans rien modifier.
+- Chaque phase est idempotente : relancer ne casse rien.
+- Le GDM d'origine est sauvegardé avant toute modification.
+- `tahoe uninstall` restaure GDM, GTK4 et le profil Ubuntu, puis désactive
+  uniquement les extensions du kit.
+- Journal complet dans `~/.local/state/tahoe-kit/`.
+
+## Options
+
+```
+--dry-run      Afficher sans exécuter
+--yes, -y      Valeurs par défaut, sans questions
+--leger        Mode léger (4 Go de RAM)
+--minimal      Une seule variante de thème (plus rapide)
+--no-gdm       Ne pas toucher à l'écran de connexion
+--ignore-os    Forcer sur une version non supportée
+--debug        Mode trace
+```
+
+## Mode léger
+
+Détecté automatiquement sous 6 Go de RAM, il peut aussi être activé avec
+`--leger` :
+
+- flou des applications désactivé (le dock reste flouté) ;
+- une seule variante de thème compilée ;
+- ULauncher optionnel.
+
+## Dépannage
+
+**La réduction de fenêtre ne marche pas.**
+Magic Lamp a besoin de l'intégration Dash2Dock. Vérifie :
+
+```bash
+S=~/.local/share/gnome-shell/extensions/dash2dock-lite@icedman.github.com/schemas
+gsettings --schemadir "$S" get org.gnome.shell.extensions.dash2dock-lite lamp-app-animation
+```
+
+Doit renvoyer `true`. Sinon : `tahoe repair`.
+
+**Le GDM est redevenu celui d'Ubuntu après une mise à jour.**
+`gnome-shell`/`gdm3` réécrivent le `.gresource`. Lance `tahoe repair`.
+
+**Erreurs JS dans le journal.**
+
+```bash
+journalctl --user --since "10 minutes ago" | grep -i "JS ERROR"
+```
+
+Colle la sortie dans une issue GitHub avec le journal du kit.
+
+## Développement
+
+```bash
+git clone https://github.com/TON-USER/tahoe-kit
+cd tahoe-kit
+./tests/shellcheck.sh
+TAHOE_DEV_DIR="$PWD" ./i --help
+./bin/tahoe --dry-run verify
+```
+
+Le paquet de release contient le dépôt à la racine (pas de dossier
+intermédiaire) et un fichier `tahoe-kit.tar.gz.sha256`.
+
+## Publication
+
+```bash
+# 1. Renseigner ton dépôt (remplace le placeholder)
+./scripts/set-repo.sh moncompte/tahoe-kit
+
+# 2. Vendoriser les composants (extensions, GTK4, Firefox, ULauncher)
+./scripts/fetch-payload.sh
+
+# 3. Construire le paquet + sa somme
+./scripts/build-release.sh
+
+# 4. Publier la release (la commande exacte est affichée à l'étape 3)
+gh release create v0.1.0 dist/tahoe-kit.tar.gz \
+  dist/tahoe-kit.tar.gz.sha256 i \
+  --title "Tahoe Kit 0.1.0" --notes "Voir CHANGELOG.md"
+```
+
+Puis dans **Settings → Pages**, choisir la branche `main` et le dossier
+`/docs` : la page avec la ligne unique et le bouton « Copier » est prête.
+
+Pour tester le bootstrap sans publier, ou pour l'héberger toi-même :
+
+```bash
+# sert le contenu de dist/ en local
+python3 -m http.server 8765 --directory dist
+
+# dans un autre terminal
+TAHOE_BASE_URL=http://127.0.0.1:8765 TAHOE_HOME=/tmp/tahoe-test bash ./i --version
+```
+
+## Tests
+
+- `bash -n` + `shellcheck` automatiquement en CI (`.github/workflows/ci.yml`).
+- `./bin/tahoe verify` sur une machine déjà thémée.
+- `./bin/tahoe --dry-run --yes install` pour valider les 9 phases.
+- Test réel dans une VM Ubuntu 26.04 vierge avant chaque release.
+
+## Licence
+
+GPL-3.0 — voir `LICENSE` et `NOTICE` pour les crédits des composants.

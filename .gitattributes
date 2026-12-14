@@ -1,0 +1,13 @@
+# Les scripts du kit doivent rester en LF, même sur un poste Windows :
+# un CRLF dans le shebang casserait le paquet de release.
+* text=auto eol=lf
+
+*.zip binary
+*.deb binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.otf binary
+*.ttf binary
+*.woff binary
+*.woff2 binary

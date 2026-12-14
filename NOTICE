@@ -1,0 +1,61 @@
+Tahoe Kit — crédits et attributions
+===================================
+
+Tahoe Kit est un installateur. Il ne contient aucun code de thème : il
+télécharge et installe des composants tiers, chacun sous sa propre licence.
+
+Thèmes et icônes
+----------------
+MacTahoe GTK Theme — Vince Liuice
+  https://github.com/vinceliuice/MacTahoe-gtk-theme
+  Licence : GPL-3.0
+
+MacTahoe Icon Theme — Vince Liuice
+  https://github.com/vinceliuice/MacTahoe-icon-theme
+  Licence : GPL-3.0
+
+Extensions GNOME Shell
+----------------------
+Dash2Dock Animated — icedman
+  https://github.com/icedman/dash2dock-lite
+  Licence : GPL-3.0
+
+Blur my Shell — aunetx
+  https://github.com/aunetx/blur-my-shell
+  Licence : GPL-3.0
+
+Compiz alike magic lamp effect — hermes83
+  https://github.com/hermes83/compiz-alike-magic-lamp-effect
+  Licence : GPL-3.0
+
+Quick Settings Tweaks — qwreey
+  https://github.com/qwreey75/quick-settings-tweaks
+  Licence : GPL-3.0
+
+user-theme — GNOME Shell Extensions
+  Licence : GPL-2.0-or-later
+
+Applications et thèmes d'application
+------------------------------------
+ULauncher — Aleksandr Yaklichev et contributeurs
+  https://github.com/Ulauncher/Ulauncher
+  Licence : GPL-3.0
+
+Liquid Glass for ULauncher — kayozxo
+  https://github.com/kayozxo/ulauncher-liquid-glass
+  Licence : voir le dépôt
+
+Police Inter — Rasmus Andersson
+  https://github.com/rsms/inter
+  Licence : SIL Open Font License 1.1
+
+Fonds d'écran
+-------------
+Les fonds d'écran macOS sont la propriété d'Apple Inc. Ils ne sont ni
+inclus ni redistribués par Tahoe Kit. Les fonds fournis par défaut sont
+générés localement avec ImageMagick.
+
+Marques
+-------
+« macOS », « Tahoe » et les marques associées appartiennent à Apple Inc.
+Tahoe Kit est un projet indépendant, non affilié à Apple.

@@ -1,0 +1,336 @@
+#!/usr/bin/env bash
+# Tahoe Kit — installateur macOS Tahoe pour Ubuntu 26.04
+set -Eeuo pipefail
+
+SELF="$(readlink -f "${BASH_SOURCE[0]}")"
+ROOT="$(cd "$(dirname "$SELF")/.." && pwd)"
+VERSION="$(cat "$ROOT/VERSION" 2>/dev/null || echo dev)"
+
+STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/tahoe-kit"
+CACHE_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/tahoe-kit"
+CONFIG_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/tahoe-kit"
+PAYLOAD_DIR="$ROOT/payload"
+mkdir -p "$STATE_DIR" "$CACHE_DIR" "$CONFIG_DIR"
+
+DRY_RUN=0
+ASSUME_YES=0
+IGNORE_OS=0
+MINIMAL=0
+MODE="normal"
+WITH_GDM=1
+WITH_ULAUNCHER=1
+WITH_FIREFOX=1
+ACTION=""
+
+if [[ -t 1 ]]; then export TAHOE_COLOR=1; else export TAHOE_COLOR=0; fi
+
+LOG_FILE="$STATE_DIR/tahoe-$(date +%Y%m%d-%H%M%S).log"
+exec > >(tee -a "$LOG_FILE") 2>&1
+
+# shellcheck source=../lib/common.sh
+source "$ROOT/lib/common.sh"
+# shellcheck source=../lib/ui.sh
+source "$ROOT/lib/ui.sh"
+# shellcheck source=../lib/preflight.sh
+source "$ROOT/lib/preflight.sh"
+# shellcheck source=../lib/deps.sh
+source "$ROOT/lib/deps.sh"
+# shellcheck source=../lib/theme.sh
+source "$ROOT/lib/theme.sh"
+# shellcheck source=../lib/icons.sh
+source "$ROOT/lib/icons.sh"
+# shellcheck source=../lib/extensions.sh
+source "$ROOT/lib/extensions.sh"
+# shellcheck source=../lib/settings.sh
+source "$ROOT/lib/settings.sh"
+# shellcheck source=../lib/wallpaper.sh
+source "$ROOT/lib/wallpaper.sh"
+# shellcheck source=../lib/gdm.sh
+source "$ROOT/lib/gdm.sh"
+# shellcheck source=../lib/verify.sh
+source "$ROOT/lib/verify.sh"
+# shellcheck source=../lib/uninstall.sh
+source "$ROOT/lib/uninstall.sh"
+
+# shellcheck source=../manifest.lock
+source "$ROOT/manifest.lock"
+
+on_error() {
+  local rc=$?
+  local phase
+  phase="$(state_get phase 2>/dev/null || true)"
+  [[ -n "$phase" ]] || phase="inconnue"
+  err "Échec (code $rc) — phase : $phase"
+  err "Journal : $LOG_FILE"
+  exit "$rc"
+}
+trap on_error ERR
+
+usage() {
+  cat <<EOF
+Tahoe Kit $VERSION — macOS Tahoe pour Ubuntu 26.04
+
+Usage : tahoe [ACTION] [OPTIONS]
+
+Actions :
+  install        Installer Tahoe (ou ouvrir le menu si absent)
+  verify         Vérifier l'installation (doctor)
+  repair         Réappliquer les réglages et le GDM
+  uninstall      Revenir à Ubuntu d'origine
+
+Options :
+  --dry-run      Afficher les actions sans les exécuter
+  --yes, -y      Ne pas poser de questions (valeurs par défaut)
+  --leger        Mode léger (4 Go de RAM)
+  --minimal      Compiler une seule variante de thème
+  --no-gdm       Ne pas toucher à l'écran de connexion
+  --ignore-os    Forcer sur une version non supportée
+  --debug        Mode trace (set -x)
+  -h, --help     Cette aide
+  -V, --version  Version
+
+Exemple :
+  curl -fsSL https://github.com/TON-USER/tahoe-kit/releases/latest/download/i \\
+    -o /tmp/tahoe && bash /tmp/tahoe
+EOF
+}
+
+parse_args() {
+  while (( $# )); do
+    case "$1" in
+      install | verify | doctor | repair | uninstall) ACTION="$1" ;;
+      --dry-run) DRY_RUN=1 ;;
+      --yes | -y) ASSUME_YES=1 ;;
+      --leger | --light) MODE="leger"; MINIMAL=1 ;;
+      --minimal) MINIMAL=1 ;;
+      --no-gdm) WITH_GDM=0 ;;
+      --ignore-os) IGNORE_OS=1 ;;
+      --debug) set -x ;;
+      -h | --help) usage; exit 0 ;;
+      -V | --version) printf '%s\n' "$VERSION"; exit 0 ;;
+      *) die "Option inconnue : $1 (voir --help)" ;;
+    esac
+    shift
+  done
+}
+
+choose_mode() {
+  local choice
+  choice="$(ask_choice "Mode d'affichage" 1 \
+    "Complet — flou, animations, tous les effets" \
+    "Léger — recommandé pour 4 Go de RAM")"
+  [[ "$choice" == "2" ]] && MODE="leger"
+
+  if (( PF_LIGHT_RECOMMENDED )) && [[ "$MODE" != "leger" ]]; then
+    warn "Mémoire limitée (${PF_RAM_GB} Go) : le mode léger est recommandé."
+    if ask_yesno "Activer le mode léger ?" o; then
+      MODE="leger"
+    fi
+  fi
+}
+
+choose_options() {
+  local choice
+  choice="$(ask_choice "ULauncher + Liquid Glass (Super+Espace)" 1 "Oui" "Non")"
+  [[ "$choice" == "2" ]] && WITH_ULAUNCHER=0
+
+  choice="$(ask_choice "Thème Firefox façon Safari" 1 "Oui" "Non")"
+  [[ "$choice" == "2" ]] && WITH_FIREFOX=0
+
+  choice="$(ask_choice "Thème GDM (écran de connexion)" 1 "Oui — sudo requis" "Non")"
+  [[ "$choice" == "2" ]] && WITH_GDM=0
+
+  choice="$(ask_choice "Variantes de thème" 1 \
+    "Minimal — 1 variante (rapide)" \
+    "Toutes — 54 variantes")"
+  [[ "$choice" == "1" ]] && MINIMAL=1
+}
+
+recap() {
+  ui_header "Récapitulatif"
+  ui_kv "Mode" "$MODE"
+  if (( MINIMAL )); then
+    ui_kv "Variantes" "minimales"
+  else
+    ui_kv "Variantes" "toutes"
+  fi
+  if (( WITH_ULAUNCHER )); then ui_kv "ULauncher" "oui"; else ui_kv "ULauncher" "non"; fi
+  if (( WITH_FIREFOX )); then ui_kv "Firefox" "oui"; else ui_kv "Firefox" "non"; fi
+  if (( WITH_GDM )); then ui_kv "GDM" "oui"; else ui_kv "GDM" "non"; fi
+  echo
+}
+
+run_install() {
+  local total=9 n=0
+  state_set phase "init"
+
+  n=$((n + 1))
+  ui_step "$n/$total" "Vérifications système"
+  state_set phase "preflight"
+  if (( PF_DONE )); then
+    ok "Vérifications déjà effectuées."
+  elif ! pf_run; then
+    state_set phase "preflight-échec"
+    return 1
+  fi
+
+  n=$((n + 1))
+  ui_step "$n/$total" "Dépendances"
+  state_set phase "deps"
+  deps_install
+
+  n=$((n + 1))
+  ui_step "$n/$total" "Thème MacTahoe"
+  state_set phase "theme"
+  theme_install
+
+  n=$((n + 1))
+  ui_step "$n/$total" "Icônes et police Inter"
+  state_set phase "icons"
+  icons_install
+  font_install
+
+  n=$((n + 1))
+  ui_step "$n/$total" "Extensions GNOME"
+  state_set phase "extensions"
+  ext_install
+
+  n=$((n + 1))
+  ui_step "$n/$total" "Réglages du bureau"
+  state_set phase "settings"
+  settings_apply "$MODE"
+  if (( WITH_ULAUNCHER )); then ulauncher_setup; fi
+  if (( WITH_FIREFOX )); then firefox_setup; fi
+
+  n=$((n + 1))
+  ui_step "$n/$total" "Fond d'écran"
+  state_set phase "wallpaper"
+  wallpaper_generate
+
+  n=$((n + 1))
+  ui_step "$n/$total" "Écran de connexion (GDM)"
+  state_set phase "gdm"
+  if (( WITH_GDM )); then
+    gdm_apply "$WALLPAPER_DIR/tahoe-day.jpg"
+  else
+    info "GDM ignoré."
+  fi
+
+  n=$((n + 1))
+  ui_step "$n/$total" "Vérification finale"
+  state_set phase "verify"
+  verify_run || true
+
+  state_set phase "terminé"
+  state_set installed "$(date -Iseconds)"
+
+  echo
+  ok "Installation terminée."
+  if (( WITH_GDM )); then
+    info "Redémarre pour appliquer le thème GDM."
+  fi
+  info "Journal : $LOG_FILE"
+}
+
+cmd_install() {
+  ui_header "Tahoe Kit $VERSION" "Installation de macOS Tahoe sur Ubuntu"
+
+  if ! pf_run; then
+    err "Corrige les points ci-dessus, puis relance."
+    exit 1
+  fi
+
+  if (( ASSUME_YES )); then
+    MINIMAL=1
+    if (( PF_LIGHT_RECOMMENDED )); then
+      MODE="leger"
+    fi
+  else
+    choose_mode
+    choose_options
+    recap
+    if ! ask_yesno "Lancer l'installation ?" o; then
+      info "Annulé."
+      exit 0
+    fi
+  fi
+
+  if (( WITH_GDM )); then
+    info "Le GDM nécessite sudo (demandé une seule fois)."
+    if (( ! DRY_RUN )); then
+      sudo -v || die "sudo refusé : impossible de configurer le GDM."
+    fi
+  fi
+
+  run_install
+}
+
+cmd_verify() {
+  if verify_run; then
+    exit 0
+  else
+    exit 1
+  fi
+}
+
+cmd_repair() {
+  ui_header "Réparation de l'installation"
+  settings_apply "$MODE"
+  if have_cmd ulauncher; then
+    ulauncher_shortcut
+  fi
+  if (( WITH_GDM )); then
+    gdm_apply "$WALLPAPER_DIR/tahoe-day.jpg"
+  fi
+  verify_run || true
+  ok "Réparation terminée. Redémarre pour appliquer le GDM."
+}
+
+cmd_uninstall() {
+  uninstall_run
+}
+
+main_menu() {
+  pf_run >/dev/null 2>&1 || true
+  ui_header "Tahoe Kit $VERSION" "$(pf_summary)"
+
+  local choice
+  choice="$(ask_choice "Que veux-tu faire ?" 1 \
+    "Installer Tahoe complet (recommandé)" \
+    "Installer Tahoe sans le GDM" \
+    "Vérifier / réparer l'installation" \
+    "Revenir à Ubuntu d'origine" \
+    "Quitter")"
+
+  case "$choice" in
+    1)
+      WITH_GDM=1
+      cmd_install
+      ;;
+    2)
+      WITH_GDM=0
+      cmd_install
+      ;;
+    3)
+      cmd_verify
+      if ask_yesno "Réparer maintenant ?" n; then
+        cmd_repair
+      fi
+      ;;
+    4) cmd_uninstall ;;
+    5) exit 0 ;;
+  esac
+}
+
+main() {
+  parse_args "$@"
+  case "${ACTION:-}" in
+    install) cmd_install ;;
+    verify | doctor) cmd_verify ;;
+    repair) cmd_repair ;;
+    uninstall) cmd_uninstall ;;
+    "") main_menu ;;
+  esac
+}
+
+main "$@"

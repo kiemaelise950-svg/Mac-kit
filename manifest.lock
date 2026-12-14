@@ -1,0 +1,27 @@
+# Tahoe Kit — versions épinglées
+# Fichier sourcé par bin/tahoe. Ne pas mettre de commandes ici.
+
+MANIFEST_FORMAT=1
+
+# --- Thèmes (GPL-3) -------------------------------------------------------
+REPO_MACTAHOE_GTK=https://github.com/vinceliuice/MacTahoe-gtk-theme.git
+REF_MACTAHOE_GTK=1e45e19
+
+REPO_MACTAHOE_ICONS=https://github.com/vinceliuice/MacTahoe-icon-theme.git
+REF_MACTAHOE_ICONS=839848b9
+
+# --- Thème ULauncher ------------------------------------------------------
+REPO_ULAUNCHER_LG=https://github.com/kayozxo/ulauncher-liquid-glass.git
+REF_ULAUNCHER_LG=e8fc1ef
+
+# --- Police ---------------------------------------------------------------
+INTER_VERSION=4.1
+INTER_URL="https://github.com/rsms/inter/releases/download/v${INTER_VERSION}/Inter-${INTER_VERSION}.zip"
+
+# --- Extensions (installées depuis payload/extensions/*.zip) --------------
+# Les versions exactes sont aussi portées par le nom des zips vendorisés.
+EXT_USER_THEME_VERSION=79
+EXT_BLUR_MY_SHELL_VERSION=78
+EXT_DASH2DOCK_VERSION=92
+EXT_MAGIC_LAMP_VERSION=25
+EXT_QUICK_SETTINGS_VERSION=30

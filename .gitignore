@@ -1,0 +1,11 @@
+# Fichiers générés ou téléchargés
+payload/*
+!payload/README.md
+dist/
+
+# Journaux et caches
+*.log
+.cache/
+
+# Divers
+.DS_Store
