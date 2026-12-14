@@ -9,7 +9,7 @@ avec retour à Ubuntu d'origine tout aussi simple.
 ## Installation
 
 ```bash
-curl -fsSL https://github.com/TON-USER/tahoe-kit/releases/latest/download/i \
+curl -fsSL https://github.com/kiemaelise950-svg/Mac-kit/releases/latest/download/i \
   -o /tmp/tahoe && bash /tmp/tahoe
 ```
 
@@ -129,7 +129,7 @@ Colle la sortie dans une issue GitHub avec le journal du kit.
 ## Développement
 
 ```bash
-git clone https://github.com/TON-USER/tahoe-kit
+git clone https://github.com/kiemaelise950-svg/Mac-kit
 cd tahoe-kit
 ./tests/shellcheck.sh
 TAHOE_DEV_DIR="$PWD" ./i --help

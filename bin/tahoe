@@ -90,7 +90,7 @@ Options :
   -V, --version  Version
 
 Exemple :
-  curl -fsSL https://github.com/TON-USER/tahoe-kit/releases/latest/download/i \\
+  curl -fsSL https://github.com/kiemaelise950-svg/Mac-kit/releases/latest/download/i \\
     -o /tmp/tahoe && bash /tmp/tahoe
 EOF
 }
