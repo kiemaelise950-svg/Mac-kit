@@ -56,7 +56,8 @@ got="$(TAHOE_BASE_URL="$BASE" TAHOE_HOME="$TMP/home" bash "$TMP/i" --version)"
   exit 1
 }
 
-TAHOE_BASE_URL="$BASE" TAHOE_HOME="$TMP/home" bash "$TMP/i" --help | grep -q 'Usage : tahoe'
+help_out="$(TAHOE_BASE_URL="$BASE" TAHOE_HOME="$TMP/home" bash "$TMP/i" --help)"
+grep -q 'Usage : tahoe' <<<"$help_out"
 
 printf '• Intégrité du payload extrait\n'
 manifest="$TMP/home/payload/extensions/manifest.tsv"
