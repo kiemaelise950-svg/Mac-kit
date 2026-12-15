@@ -1,4 +1,13 @@
-# Tahoe Kit
+# Transformez votre bureau Ubuntu en environnement macOS Tahoe
+
+![Bureau Tahoe sur Ubuntu 26.04](docs/assets/tahoe-desktop.webp)
+*Bureau et centre de contrôle — Dock masquable Dash2Dock, flou du shell, icônes MacTahoe et réglages rapides Liquid Glass sur Ubuntu 26.04 (Wayland).*
+
+![Réglages de GNOME au style Tahoe](docs/assets/tahoe-settings.webp)
+*Fenêtres et réglages GTK — Barre latérale sombre, boutons de fenêtre à gauche et contrôles unifiés MacTahoe.*
+
+[![Démonstration vidéo de Tahoe Kit (59 secondes)](docs/assets/demo-poster.webp)](docs/assets/demo.mp4)
+*Démonstration en mouvement (59 s) — [Lire la vidéo (MP4)](docs/assets/demo.mp4) enregistrée sur Ubuntu 26.04 avec Tahoe Kit 0.2.0 : dock flottant, centre de contrôle Liquid Glass et réglages système.*
 
 Installe un bureau **macOS Tahoe** complet sur **Ubuntu 26.04**, en une ligne,
 avec retour à Ubuntu d'origine tout aussi simple.
