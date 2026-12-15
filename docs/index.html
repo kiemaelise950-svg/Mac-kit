@@ -4,144 +4,1369 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Tahoe Kit — macOS Tahoe sur Ubuntu 26.04</title>
+  <meta name="description" content="Installe un bureau macOS Tahoe complet sur Ubuntu 26.04 en une ligne : thème, icônes, dock, Liquid Glass, Firefox, ULauncher et GDM. Sauvegarde automatique et retour à Ubuntu en une commande.">
+  <link rel="canonical" href="https://kiemaelise950-svg.github.io/Mac-kit/">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#080a0e" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f4f5f7" media="(prefers-color-scheme: light)">
+
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:title" content="Tahoe Kit — macOS Tahoe sur Ubuntu 26.04">
+  <meta property="og:description" content="Thème, icônes, dock, Liquid Glass, GDM. Une ligne, une sauvegarde, un retour propre à Ubuntu.">
+  <meta property="og:url" content="https://kiemaelise950-svg.github.io/Mac-kit/">
+  <meta property="og:image" content="https://kiemaelise950-svg.github.io/Mac-kit/assets/og.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Bureau Ubuntu 26.04 avec le thème macOS Tahoe et son dock translucide.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://kiemaelise950-svg.github.io/Mac-kit/assets/og.jpg">
+
   <style>
+    /* ---------- Jetons ---------- */
     :root {
-      --bg: #070b18;
-      --panel: rgba(255, 255, 255, .06);
-      --text: #eef2ff;
-      --muted: #9aa4c7;
-      --accent: #7c9cff;
-      --border: rgba(255, 255, 255, .12);
+      color-scheme: light dark;
+      --bg: #f4f5f7;
+      --surface: #ffffff;
+      --surface-2: #f7f8fa;
+      --text: #0c0e13;
+      --muted: #4b5364;
+      --line: rgba(12, 14, 19, .09);
+      --line-strong: rgba(12, 14, 19, .16);
+      --accent: #0059c7;
+      --accent-fill: #0062d6;
+      --accent-soft: rgba(0, 98, 214, .09);
+      --glass: rgba(255, 255, 255, .62);
+      --glass-strong: rgba(255, 255, 255, .84);
+      --glass-border: rgba(255, 255, 255, .72);
+      --glass-highlight: rgba(255, 255, 255, .65);
+      --glass-shadow: 0 18px 50px rgba(18, 26, 44, .12);
+      --shadow: 0 1px 2px rgba(10, 14, 25, .05), 0 18px 44px rgba(10, 14, 25, .07);
+      --code-bg: #0b0e14;
+      --code-text: #e8edf7;
+      --code-muted: #97a2b6;
+      --radius: 22px;
+      --radius-sm: 14px;
+      --max: 1120px;
+      --ease: cubic-bezier(.22, 1, .36, 1);
+      --dur: .4s;
+      --ambient-opacity: .16;
     }
-    * { box-sizing: border-box; }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #080a0e;
+        --surface: #12151c;
+        --surface-2: #171b23;
+        --text: #f5f7fa;
+        --muted: #a9b1c2;
+        --line: rgba(255, 255, 255, .10);
+        --line-strong: rgba(255, 255, 255, .18);
+        --accent: #6aa9ff;
+        --accent-fill: #0a6fe8;
+        --accent-soft: rgba(106, 169, 255, .12);
+        --glass: rgba(20, 24, 32, .60);
+        --glass-strong: rgba(24, 29, 38, .80);
+        --glass-border: rgba(255, 255, 255, .14);
+        --glass-highlight: rgba(255, 255, 255, .10);
+        --glass-shadow: 0 24px 70px rgba(0, 0, 0, .55);
+        --shadow: 0 1px 2px rgba(0, 0, 0, .35), 0 22px 54px rgba(0, 0, 0, .30);
+        --ambient-opacity: .30;
+      }
+    }
+
+    /* ---------- Base ---------- */
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
     body {
       margin: 0;
-      min-height: 100vh;
-      font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+      background: var(--bg);
       color: var(--text);
-      background:
-        radial-gradient(60% 55% at 20% 0%, #1b2a6b 0%, transparent 60%),
-        radial-gradient(55% 50% at 85% 15%, #4b2a86 0%, transparent 55%),
-        radial-gradient(45% 45% at 55% 100%, #0d3b63 0%, transparent 60%),
-        var(--bg);
-      display: grid;
-      place-items: center;
-      padding: 32px 20px;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI",
+        system-ui, "Ubuntu Sans", Cantarell, sans-serif;
+      font-size: 1.0625rem;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
     }
-    main { width: min(720px, 100%); }
-    .badge {
-      display: inline-block;
-      font-size: 12px;
-      letter-spacing: .08em;
+    img, video { display: block; max-width: 100%; }
+    a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+    a:hover { text-decoration-thickness: 2px; }
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+      border-radius: 6px;
+    }
+    h1, h2, h3 {
+      margin: 0;
+      font-weight: 600;
+      text-wrap: balance;
+    }
+    p { margin: 0; }
+    ul { margin: 0; padding: 0; list-style: none; }
+    ::selection { background: var(--accent); color: #fff; }
+    #contenu:focus { outline: none; }
+    section[id], main[id] { scroll-margin-top: 84px; }
+
+    .wrap {
+      width: min(var(--max), 100% - 48px);
+      margin-inline: auto;
+    }
+    .sr-only {
+      position: absolute;
+      width: 1px; height: 1px;
+      padding: 0; margin: -1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .skip {
+      position: fixed;
+      top: 12px; left: 12px;
+      z-index: 100;
+      padding: 12px 18px;
+      border-radius: 12px;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--line-strong);
+      box-shadow: var(--shadow);
+      transform: translateY(-160%);
+      transition: transform var(--dur) var(--ease);
+    }
+    .skip:focus { transform: translateY(0); }
+
+    /* ---------- Verre (couche fonctionnelle uniquement) ---------- */
+    .glass {
+      background: var(--glass);
+      background-image: linear-gradient(180deg, var(--glass-highlight), transparent 42%);
+      -webkit-backdrop-filter: blur(24px) saturate(1.5);
+      backdrop-filter: blur(24px) saturate(1.5);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow);
+    }
+
+    /* ---------- Navigation ---------- */
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      border-bottom: 1px solid transparent;
+      transition: background-color var(--dur) var(--ease),
+        border-color var(--dur) var(--ease),
+        box-shadow var(--dur) var(--ease);
+    }
+    .nav.is-scrolled {
+      background: var(--glass-strong);
+      background-image: linear-gradient(180deg, var(--glass-highlight), transparent 60%);
+      -webkit-backdrop-filter: blur(24px) saturate(1.6);
+      backdrop-filter: blur(24px) saturate(1.6);
+      border-bottom-color: var(--glass-border);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, .10);
+    }
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      min-height: 64px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--text);
+      text-decoration: none;
+      font-weight: 600;
+      letter-spacing: -.01em;
+      min-height: 44px;
+    }
+    .brand svg { width: 26px; height: 26px; }
+    .nav-links {
+      display: flex;
+      gap: 4px;
+      margin-left: auto;
+    }
+    .nav-links a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      padding: 0 12px;
+      border-radius: 10px;
+      color: var(--muted);
+      text-decoration: none;
+      font-size: .9375rem;
+      transition: color var(--dur) var(--ease), background-color var(--dur) var(--ease);
+    }
+    .nav-links a:hover { color: var(--text); background: var(--accent-soft); }
+    .nav-links a[aria-current] { color: var(--text); }
+    .nav-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: 11px;
+      border: 1px solid var(--line-strong);
+      color: var(--text);
+      text-decoration: none;
+      font-size: .875rem;
+      font-weight: 500;
+      background: var(--surface);
+      transition: transform var(--dur) var(--ease), border-color var(--dur) var(--ease);
+    }
+    .nav-cta:hover { border-color: var(--accent); }
+    .nav-cta:active { transform: scale(.97); }
+    .nav-cta svg { width: 16px; height: 16px; }
+
+    /* ---------- Héros ---------- */
+    .hero {
+      position: relative;
+      overflow: clip;
+      padding: 88px 0 96px;
+    }
+    .ambient {
+      position: absolute;
+      inset: -18% -10% auto;
+      height: 78%;
+      background-image: url("assets/ambient.webp");
+      background-size: cover;
+      background-position: center 30%;
+      filter: blur(56px) saturate(1.25);
+      transform: scale(1.15);
+      opacity: var(--ambient-opacity);
+      pointer-events: none;
+      z-index: 0;
+      -webkit-mask-image: radial-gradient(80% 70% at 70% 20%, #000 0%, transparent 78%);
+      mask-image: radial-gradient(80% 70% at 70% 20%, #000 0%, transparent 78%);
+    }
+    .hero-grid {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      gap: 56px;
+      align-items: center;
+    }
+    .hero-grid > * { min-width: 0; }
+    .hero-install { grid-column: 1 / -1; margin-top: 4px; }
+    .hero-install .install { margin-top: 0; max-width: none; }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: .8125rem;
+      font-weight: 500;
+      letter-spacing: .04em;
       text-transform: uppercase;
       color: var(--muted);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 6px 12px;
-      margin-bottom: 22px;
     }
-    h1 {
-      font-size: clamp(34px, 7vw, 56px);
-      line-height: 1.05;
-      letter-spacing: -.03em;
-      margin: 0 0 14px;
+    .eyebrow::before {
+      content: "";
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 4px var(--accent-soft);
     }
-    h1 span { color: var(--accent); }
-    p.lead { color: var(--muted); font-size: 18px; line-height: 1.55; margin: 0 0 28px; }
-    .term {
-      background: #05070f;
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 16px 18px;
+    .hero h1 {
+      margin: 18px 0 0;
+      font-size: clamp(2.9rem, 7vw, 4.9rem);
+      line-height: 1.02;
+      letter-spacing: -.035em;
+      font-weight: 600;
+    }
+    .hero h1 .soft { color: var(--muted); }
+    .lead {
+      margin-top: 22px;
+      max-width: 34ch;
+      font-size: clamp(1.0625rem, 1.6vw, 1.1875rem);
+      line-height: 1.6;
+      color: var(--muted);
+    }
+
+    p code, li code {
+      font-family: ui-monospace, "SF Mono", "Cascadia Code", "JetBrains Mono", Menlo, monospace;
+      font-size: .875em;
+      padding: .12em .38em;
+      border-radius: 7px;
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      white-space: nowrap;
+    }
+
+    .install {
       display: flex;
-      gap: 12px;
       align-items: center;
-      font-family: "JetBrains Mono", ui-monospace, monospace;
-      font-size: 13px;
-      overflow-x: auto;
+      gap: 10px;
+      width: 100%;
+      margin-top: 30px;
+      padding: 10px 10px 10px 16px;
+      border-radius: 16px;
+      max-width: 620px;
     }
-    .term code { white-space: nowrap; color: #cfe0ff; }
-    .term .prompt { color: #6b7699; }
-    button {
-      margin-left: auto;
-      flex: none;
-      border: 1px solid var(--border);
-      background: var(--panel);
+    .install .prompt {
+      color: var(--muted);
+      font-family: ui-monospace, "SF Mono", "Cascadia Code", "JetBrains Mono", Menlo, monospace;
+      font-size: .8125rem;
+      user-select: none;
+    }
+    .install code {
+      flex: 1 1 auto;
+      min-width: 0;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      padding: 4px 0;
+      font-family: ui-monospace, "SF Mono", "Cascadia Code", "JetBrains Mono", Menlo, monospace;
+      font-size: .8125rem;
+      line-height: 1.55;
       color: var(--text);
-      border-radius: 9px;
-      padding: 8px 14px;
+    }
+    .copy {
+      flex: none;
+      min-height: 44px;
+      min-width: 88px;
+      padding: 0 16px;
+      border: 1px solid var(--line-strong);
+      border-radius: 11px;
+      background: var(--surface);
+      color: var(--text);
       font: inherit;
-      font-size: 12px;
+      font-size: .875rem;
+      font-weight: 500;
       cursor: pointer;
+      transition: transform .12s ease-out, border-color var(--dur) var(--ease);
     }
-    button:hover { border-color: var(--accent); }
-    .grid {
+    .copy:hover { border-color: var(--accent); }
+    .copy:active { transform: scale(.96); }
+    .copy[data-done="true"] { border-color: var(--accent); color: var(--accent); }
+    .hint {
+      margin-top: 12px;
+      font-size: .875rem;
+      color: var(--muted);
+    }
+
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 24px;
+    }
+    .meta li {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 12px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--surface);
+      font-size: .8125rem;
+      color: var(--muted);
+    }
+    .meta svg { width: 14px; height: 14px; color: var(--accent); }
+
+    .hero-shot { margin: 0; perspective: 1200px; }
+    .window {
+      position: relative;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid var(--line-strong);
+      box-shadow: var(--shadow);
+      transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+      transition: transform .55s var(--ease);
+      background: var(--surface);
+    }
+    .window img { width: 100%; height: auto; }
+    .hero-shot figcaption,
+    .shot figcaption,
+    .video-card figcaption {
+      margin-top: 12px;
+      font-size: .8125rem;
+      line-height: 1.5;
+      color: var(--muted);
+    }
+
+    /* ---------- Sections ---------- */
+    .section { padding: 88px 0; }
+    .section + .section { border-top: 1px solid var(--line); }
+    .section-head { max-width: 62ch; margin-bottom: 40px; }
+    .section-head h2 {
+      margin: 14px 0 12px;
+      font-size: clamp(1.9rem, 3.6vw, 2.7rem);
+      line-height: 1.1;
+      letter-spacing: -.025em;
+    }
+    .section-head p {
+      color: var(--muted);
+      font-size: 1.0625rem;
+    }
+
+    /* ---------- Galerie ---------- */
+    .shots {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 12px;
-      margin-top: 28px;
+      gap: 20px;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
     }
-    .card {
-      background: var(--panel);
-      border: 1px solid var(--border);
+    .shot {
+      margin: 0;
+      padding: 14px;
+      border-radius: var(--radius);
+      background: var(--surface);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow);
+    }
+    .zoom {
+      display: block;
+      width: 100%;
+      padding: 0;
+      border: 0;
       border-radius: 14px;
-      padding: 16px;
-      backdrop-filter: blur(12px);
+      overflow: hidden;
+      background: var(--surface-2);
+      cursor: zoom-in;
+      position: relative;
     }
-    .card h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0 0 8px; }
-    .card p { margin: 0; font-size: 14px; line-height: 1.5; }
-    footer { margin-top: 28px; font-size: 12px; color: var(--muted); line-height: 1.6; }
-    a { color: var(--accent); }
+    .zoom img {
+      width: 100%;
+      height: auto;
+      transition: transform .6s var(--ease);
+    }
+    .zoom:hover img { transform: scale(1.015); }
+    .zoom::after {
+      content: "Agrandir";
+      position: absolute;
+      right: 12px; bottom: 12px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: .75rem;
+      color: #fff;
+      background: rgba(10, 12, 16, .55);
+      -webkit-backdrop-filter: blur(10px);
+      backdrop-filter: blur(10px);
+      opacity: 0;
+      transition: opacity var(--dur) var(--ease);
+    }
+    .zoom:hover::after, .zoom:focus-visible::after { opacity: 1; }
+    .shot figcaption strong { color: var(--text); font-weight: 600; }
+
+    /* ---------- Vidéo ---------- */
+    .video-card {
+      position: relative;
+      margin: 0;
+      padding: 14px;
+      border-radius: var(--radius);
+      background: var(--surface);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow);
+    }
+    .video-frame {
+      position: relative;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #05070a;
+      aspect-ratio: 16 / 9;
+    }
+    .video-frame video {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: #05070a;
+    }
+    .play {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 0;
+      padding: 0;
+      cursor: pointer;
+      background: rgba(5, 7, 10, .35);
+      transition: opacity .45s var(--ease);
+    }
+    .play-disc {
+      display: grid;
+      place-items: center;
+      width: 78px; height: 78px;
+      border-radius: 50%;
+      background: rgba(18, 22, 30, .45);
+      -webkit-backdrop-filter: blur(16px) saturate(1.4);
+      backdrop-filter: blur(16px) saturate(1.4);
+      border: 1px solid rgba(255, 255, 255, .34);
+      box-shadow: 0 12px 40px rgba(0, 0, 0, .35), inset 0 1px 0 rgba(255, 255, 255, .25);
+      transition: transform .25s var(--ease);
+    }
+    .play:hover .play-disc { transform: scale(1.05); }
+    .play:active .play-disc { transform: scale(.96); }
+    .play svg {
+      width: 26px; height: 26px;
+      color: #fff;
+      margin-left: 4px;
+    }
+    .video-card.is-playing .play { opacity: 0; pointer-events: none; }
+
+    /* ---------- Fonctionnalités ---------- */
+    .features {
+      display: grid;
+      gap: 16px;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+    }
+    .feature {
+      padding: 26px;
+      border-radius: 18px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      transition: transform var(--dur) var(--ease),
+        border-color var(--dur) var(--ease),
+        box-shadow var(--dur) var(--ease);
+    }
+    .feature:hover {
+      transform: translateY(-2px);
+      border-color: var(--line-strong);
+      box-shadow: var(--shadow);
+    }
+    .feature .icon {
+      display: grid;
+      place-items: center;
+      width: 38px; height: 38px;
+      border-radius: 11px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      margin-bottom: 16px;
+    }
+    .feature .icon svg { width: 20px; height: 20px; }
+    .feature h3 { font-size: 1.0625rem; letter-spacing: -.01em; }
+    .feature p { margin-top: 6px; font-size: .9375rem; color: var(--muted); }
+
+    /* ---------- Installation ---------- */
+    .steps {
+      display: grid;
+      gap: 16px;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+      counter-reset: step;
+    }
+    .step {
+      position: relative;
+      padding: 26px;
+      border-radius: 18px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+    }
+    .step::before {
+      counter-increment: step;
+      content: counter(step);
+      display: grid;
+      place-items: center;
+      width: 30px; height: 30px;
+      margin-bottom: 14px;
+      border-radius: 50%;
+      background: var(--accent-fill);
+      color: #fff;
+      font-size: .875rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+    .step h3 { font-size: 1rem; }
+    .step p { margin-top: 6px; font-size: .9375rem; color: var(--muted); }
+
+    .terminal {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 20px;
+      padding: 12px 12px 12px 16px;
+      border-radius: 14px;
+      background: var(--code-bg);
+      border: 1px solid rgba(255, 255, 255, .10);
+      color: var(--code-text);
+    }
+    .terminal .prompt {
+      color: var(--code-muted);
+      font-family: ui-monospace, "SF Mono", "Cascadia Code", "JetBrains Mono", Menlo, monospace;
+      font-size: .8125rem;
+      user-select: none;
+    }
+    .terminal code {
+      flex: 1 1 auto;
+      min-width: 0;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      padding: 4px 0;
+      font-family: ui-monospace, "SF Mono", "Cascadia Code", "JetBrains Mono", Menlo, monospace;
+      font-size: .8125rem;
+      line-height: 1.55;
+      color: var(--code-text);
+    }
+    .terminal .copy {
+      background: rgba(255, 255, 255, .08);
+      border-color: rgba(255, 255, 255, .16);
+      color: var(--code-text);
+    }
+    .terminal .copy:hover { border-color: var(--accent); }
+    .terminal .copy[data-done="true"] { color: #9ec5ff; border-color: #9ec5ff; }
+    .note {
+      margin-top: 18px;
+      font-size: .875rem;
+      color: var(--muted);
+    }
+
+    /* ---------- Retour ---------- */
+    .revert {
+      display: grid;
+      gap: 28px;
+      padding: 32px;
+      border-radius: var(--radius);
+      background: var(--surface);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow);
+    }
+    .revert h2 { font-size: clamp(1.7rem, 3vw, 2.2rem); letter-spacing: -.02em; }
+    .revert p { margin-top: 12px; color: var(--muted); }
+    .revert .terminal { margin-top: 18px; }
+
+    /* ---------- FAQ ---------- */
+    .faq { max-width: 820px; }
+    .faq details {
+      border-bottom: 1px solid var(--line);
+    }
+    .faq details:first-of-type { border-top: 1px solid var(--line); }
+    .faq summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      min-height: 64px;
+      padding: 16px 4px;
+      cursor: pointer;
+      font-weight: 500;
+      list-style: none;
+    }
+    .faq summary::-webkit-details-marker { display: none; }
+    .faq summary::after {
+      content: "+";
+      flex: none;
+      display: grid;
+      place-items: center;
+      width: 28px; height: 28px;
+      border-radius: 50%;
+      border: 1px solid var(--line-strong);
+      color: var(--muted);
+      font-weight: 400;
+      line-height: 1;
+      transition: transform var(--dur) var(--ease), color var(--dur) var(--ease);
+    }
+    .faq details[open] summary::after {
+      transform: rotate(45deg);
+      color: var(--accent);
+    }
+    .faq details p {
+      padding: 0 4px 20px;
+      max-width: 70ch;
+      color: var(--muted);
+      font-size: .9688rem;
+    }
+
+    /* ---------- Pied de page ---------- */
+    .footer {
+      border-top: 1px solid var(--line);
+      padding: 44px 0 60px;
+      color: var(--muted);
+      font-size: .875rem;
+    }
+    .footer-grid {
+      display: grid;
+      gap: 28px;
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    }
+    .footer .brand { margin-bottom: 10px; }
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0 20px;
+      justify-content: flex-start;
+    }
+    .footer-links a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+    }
+    .footer a { color: var(--muted); }
+    .footer a:hover { color: var(--text); }
+    .footer small { display: block; margin-top: 22px; line-height: 1.6; }
+
+    /* ---------- Visionneuse ---------- */
+    dialog.lightbox {
+      width: min(1180px, 94vw, calc((100dvh - 96px) * 16 / 9));
+      max-width: none;
+      max-height: calc(100dvh - 48px);
+      padding: 0;
+      border: 0;
+      border-radius: 18px;
+      background: transparent;
+      color: #fff;
+      overflow: visible;
+    }
+    dialog.lightbox::backdrop {
+      background: rgba(4, 6, 10, .72);
+      -webkit-backdrop-filter: blur(10px);
+      backdrop-filter: blur(10px);
+    }
+    dialog.lightbox img {
+      width: 100%;
+      max-height: calc(100dvh - 96px);
+      object-fit: contain;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, .16);
+      box-shadow: 0 40px 120px rgba(0, 0, 0, .55);
+    }
+    dialog.lightbox form { position: absolute; top: 12px; right: 12px; z-index: 2; }
+    .close {
+      display: grid;
+      place-items: center;
+      width: 44px; height: 44px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, .26);
+      background: rgba(20, 24, 32, .5);
+      -webkit-backdrop-filter: blur(14px);
+      backdrop-filter: blur(14px);
+      color: #fff;
+      cursor: pointer;
+      transition: transform .15s var(--ease), background-color var(--dur) var(--ease);
+    }
+    .close:hover { background: rgba(40, 46, 58, .7); }
+    .close:active { transform: scale(.94); }
+    .close svg { width: 18px; height: 18px; }
+    @keyframes dialog-in {
+      from { opacity: 0; transform: scale(.97) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    dialog.lightbox[open] { animation: dialog-in .35s var(--ease) both; }
+
+    /* ---------- Apparition ---------- */
+    .js .reveal {
+      opacity: 0;
+      transform: translateY(14px);
+      transition: opacity .6s var(--ease), transform .6s var(--ease);
+    }
+    .js .reveal.in { opacity: 1; transform: none; }
+
+    /* ---------- Adaptation ---------- */
+    @media (min-width: 980px) {
+      .hero-grid { grid-template-columns: minmax(0, 1.02fr) minmax(0, .98fr); gap: 64px; }
+      .revert { grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); align-items: center; }
+    }
+    @media (max-width: 979px) {
+      .hero-copy { order: 1; }
+      .hero-install { order: 2; }
+      .hero-shot { order: 3; }
+    }
+    @media (max-width: 760px) {
+      .nav-links { display: none; }
+      .nav-inner { justify-content: space-between; }
+      .nav-cta { margin-left: auto; }
+      .hero { padding: 56px 0 72px; }
+      .hero h1 { font-size: clamp(2.5rem, 11vw, 3.4rem); }
+      .hero-install .install code,
+      .terminal code {
+        white-space: nowrap;
+        overflow-x: auto;
+        overflow-wrap: normal;
+        scrollbar-width: none;
+        -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 22px), transparent);
+        mask-image: linear-gradient(to right, #000 calc(100% - 22px), transparent);
+      }
+      .hero-install .install code::-webkit-scrollbar,
+      .terminal code::-webkit-scrollbar { display: none; }
+      .install { padding-left: 14px; }
+      .section { padding: 64px 0; }
+      .section-head { margin-bottom: 28px; }
+      .revert { padding: 24px; }
+      .footer-grid { grid-template-columns: 1fr; }
+      .zoom::after { opacity: 1; }
+    }
+    @media (max-width: 420px) {
+      .meta { gap: 6px; }
+      .meta li { padding: 6px 10px; font-size: .75rem; }
+      .install { padding: 8px 8px 8px 12px; gap: 8px; }
+      .install .prompt { display: none; }
+      .install code { font-size: .75rem; }
+      .install .copy { min-width: 74px; padding: 0 12px; font-size: .8125rem; }
+    }
+
+    /* ---------- Accessibilité des préférences ---------- */
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+      }
+      .js .reveal { opacity: 1; transform: none; }
+      .window { transform: none !important; }
+    }
+    @media (prefers-reduced-transparency: reduce) {
+      .glass, .nav.is-scrolled, .play-disc, .zoom::after, .close {
+        background: var(--surface);
+        background-image: none;
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+      }
+      .play { background: transparent; }
+      .play-disc { border-color: var(--line-strong); }
+      .play svg { color: var(--text); }
+      .close { color: var(--text); }
+    }
+    @media (prefers-contrast: more) {
+      :root {
+        --line: rgba(128, 128, 128, .5);
+        --line-strong: rgba(128, 128, 128, .7);
+        --glass: var(--surface);
+        --glass-strong: var(--surface);
+      }
+      .glass, .nav.is-scrolled {
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+      }
+      .feature, .step, .shot, .video-card { border-width: 2px; }
+    }
+    @media print {
+      .nav, .ambient, .play, .copy, .skip { display: none; }
+      body { background: #fff; color: #000; }
+    }
   </style>
 </head>
 <body>
-  <main>
-    <span class="badge">Ubuntu 26.04 · GNOME 50 · Wayland</span>
-    <h1>Le look <span>Tahoe</span>,<br>en une ligne.</h1>
-    <p class="lead">
-      Thème, icônes, dock, flou, Liquid Glass, écran de connexion.
-      Installation guidée, vérifiée, et retour à Ubuntu en une commande.
-    </p>
+  <a class="skip" href="#contenu">Aller au contenu</a>
 
-    <div class="term">
-      <span class="prompt">$</span>
-      <code id="cmd">curl -fsSL https://github.com/kiemaelise950-svg/Mac-kit/releases/latest/download/i -o /tmp/tahoe &amp;&amp; bash /tmp/tahoe</code>
-      <button id="copy" type="button">Copier</button>
+  <header class="nav" id="nav">
+    <div class="wrap nav-inner">
+      <a class="brand" href="#top">
+        <svg viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+          <defs>
+            <linearGradient id="brand-g" x1="0" y1="0" x2="1" y2="1">
+              <stop stop-color="#2b3547"></stop>
+              <stop offset="1" stop-color="#0a0c10"></stop>
+            </linearGradient>
+          </defs>
+          <rect width="64" height="64" rx="15" fill="url(#brand-g)"></rect>
+          <rect x="1" y="1" width="62" height="62" rx="14" fill="none" stroke="rgba(255,255,255,.2)"></rect>
+          <rect x="16" y="19" width="32" height="26" rx="6" fill="rgba(255,255,255,.12)" stroke="rgba(255,255,255,.55)"></rect>
+          <path d="M16 26h32" stroke="rgba(255,255,255,.5)"></path>
+          <circle cx="21" cy="22.5" r="1.7" fill="#6aa9ff"></circle>
+        </svg>
+        <span>Tahoe Kit</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Sections de la page">
+        <a href="#apercu">Aperçu</a>
+        <a href="#demo">Démo</a>
+        <a href="#installation">Installation</a>
+        <a href="#retour">Retour</a>
+      </nav>
+
+      <a class="nav-cta" href="https://github.com/kiemaelise950-svg/Mac-kit" rel="noopener">
+        <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false" fill="currentColor">
+          <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"></path>
+        </svg>
+        GitHub
+      </a>
     </div>
+  </header>
 
-    <div class="grid">
-      <div class="card">
-        <h2>Complet</h2>
-        <p>MacTahoe GTK, icônes, curseur, Dash2Dock masquable, Blur my Shell et panneau Liquid Glass, Magic Lamp, ULauncher, GDM.</p>
-      </div>
-      <div class="card">
-        <h2>Sûr</h2>
-        <p>SHA-256 vérifié, sauvegarde ciblée du profil, <code>--dry-run</code>, reprise après échec, journal complet.</p>
-      </div>
-      <div class="card">
-        <h2>Réversible</h2>
-        <p><code>tahoe uninstall</code> restaure tes réglages, Firefox et ULauncher d'origine sans toucher à tes fichiers.</p>
-      </div>
-    </div>
+  <main id="contenu" tabindex="-1">
+    <section class="hero" id="top">
+      <div class="ambient" aria-hidden="true"></div>
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow">Ubuntu 26.04 · GNOME 50 · Wayland</p>
+          <h1>Tahoe,<br><span class="soft">sur Ubuntu.</span></h1>
+          <p class="lead">
+            Le thème, les icônes, le dock, le flou, l'écran de connexion.
+            Une ligne à coller, une sauvegarde automatique, un retour propre à Ubuntu.
+          </p>
 
-    <footer>
-      Projet non officiel, sans affiliation avec Apple. Thèmes sous GPL-3 ;
-      fonds d'écran Apple non redistribués.
-    </footer>
+          <ul class="meta">
+            <li>
+              <svg viewBox="0 0 16 16" fill="none" aria-hidden="true" focusable="false">
+                <path d="M3 8.5 6.2 11.7 13 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path>
+              </svg>
+              SHA-256 vérifié
+            </li>
+            <li>
+              <svg viewBox="0 0 16 16" fill="none" aria-hidden="true" focusable="false">
+                <path d="M3 8.5 6.2 11.7 13 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path>
+              </svg>
+              Retour en une commande
+            </li>
+            <li>
+              <svg viewBox="0 0 16 16" fill="none" aria-hidden="true" focusable="false">
+                <path d="M3 8.5 6.2 11.7 13 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path>
+              </svg>
+              Dès 4 Go de RAM
+            </li>
+          </ul>
+        </div>
+
+        <figure class="hero-shot">
+          <div class="window">
+            <img src="assets/tahoe-desktop.webp" width="1920" height="1080"
+                 alt="Bureau Ubuntu 26.04 avec le thème Tahoe : fond d'écran de lac en montagne, icônes de bureau, dock translucide en bas et centre de contrôle ouvert à droite."
+                 fetchpriority="high" decoding="async">
+          </div>
+          <figcaption>Tahoe Kit sur Ubuntu 26.04, session Wayland.</figcaption>
+        </figure>
+
+        <div class="hero-install">
+          <div class="install glass">
+            <span class="prompt" aria-hidden="true">$</span>
+            <code id="cmd-hero">curl -fsSL https://github.com/kiemaelise950-svg/Mac-kit/releases/latest/download/i -o /tmp/tahoe &amp;&amp; bash /tmp/tahoe</code>
+            <button class="copy" type="button" data-copy="cmd-hero">Copier</button>
+          </div>
+          <p class="hint">Colle la ligne dans un terminal. Rien d'autre à retenir.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="apercu">
+      <div class="wrap">
+        <header class="section-head reveal">
+          <p class="eyebrow">Aperçu</p>
+          <h2>Deux écrans, un seul profil.</h2>
+          <p>
+            Le bureau et les réglages suivent le même langage : surfaces sombres,
+            transparence mesurée, accent bleu réservé aux actions.
+          </p>
+        </header>
+
+        <div class="shots">
+          <figure class="shot reveal">
+            <button class="zoom" type="button" data-full="assets/tahoe-desktop.webp"
+                    data-alt="Bureau Tahoe avec le dock translucide et le centre de contrôle ouvert.">
+              <img src="assets/tahoe-desktop.webp" width="1920" height="1080" loading="lazy" decoding="async"
+                   alt="Bureau Tahoe : icônes macOS, dock en verre et centre de contrôle.">
+            </button>
+            <figcaption><strong>Bureau.</strong> Dock masquable, flou du shell, centre de contrôle en verre.</figcaption>
+          </figure>
+
+          <figure class="shot reveal">
+            <button class="zoom" type="button" data-full="assets/tahoe-settings.webp"
+                    data-alt="Fenêtre Réglages de GNOME au style Tahoe, barre latérale sombre et section Système.">
+              <img src="assets/tahoe-settings.webp" width="1920" height="1080" loading="lazy" decoding="async"
+                   alt="Réglages de GNOME au style Tahoe : barre latérale sombre, liste des sections et panneau Système.">
+            </button>
+            <figcaption><strong>Réglages.</strong> Fenêtres GTK, barre latérale et contrôles au style Tahoe.</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="demo">
+      <div class="wrap">
+        <header class="section-head reveal">
+          <p class="eyebrow">Démo</p>
+          <h2>Le bureau en mouvement.</h2>
+          <p>
+            Ouverture du centre de contrôle, réglages système et dock.
+            La vidéo est muette, sans autoplay.
+          </p>
+        </header>
+
+        <figure class="video-card reveal" id="video-card">
+          <div class="video-frame">
+            <video id="demo-video" controls playsinline preload="metadata"
+                   poster="assets/demo-poster.webp" width="1280" height="720"
+                   aria-label="Démonstration de Tahoe Kit : ouverture du centre de contrôle et des réglages système sur Ubuntu.">
+              <source src="assets/demo.mp4" type="video/mp4">
+              <p>
+                Ton navigateur ne lit pas la vidéo.
+                <a href="assets/demo.mp4">Télécharge la démonstration</a>.
+              </p>
+            </video>
+            <button class="play" type="button" aria-label="Lire la démonstration">
+              <span class="play-disc" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="currentColor" focusable="false">
+                  <path d="M8 5.5v13l11-6.5-11-6.5Z"></path>
+                </svg>
+              </span>
+            </button>
+          </div>
+          <figcaption>Démonstration de 59 secondes, enregistrée sur Ubuntu 26.04 avec Tahoe Kit 0.2.0.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="section" id="fonctionnalites">
+      <div class="wrap">
+        <header class="section-head reveal">
+          <p class="eyebrow">Ce qui est installé</p>
+          <h2>Un profil complet, pas une collection de réglages.</h2>
+          <p>
+            Neuf phases idempotentes, vérifiées après coup par <code>tahoe verify</code>.
+          </p>
+        </header>
+
+        <div class="features">
+          <article class="feature reveal">
+            <span class="icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none">
+                <rect x="3.5" y="4.5" width="17" height="15" rx="3" stroke="currentColor" stroke-width="1.5"></rect>
+                <path d="M3.5 9h17" stroke="currentColor" stroke-width="1.5"></path>
+                <circle cx="7" cy="6.8" r=".9" fill="currentColor"></circle>
+              </svg>
+            </span>
+            <h3>Thème complet</h3>
+            <p>GTK, GNOME Shell, curseur et icônes MacTahoe, appliqués ensemble.</p>
+          </article>
+
+          <article class="feature reveal">
+            <span class="icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none">
+                <rect x="3" y="5" width="18" height="6" rx="3" stroke="currentColor" stroke-width="1.5"></rect>
+                <path d="M7 14.5h.01M12 14.5h.01M17 14.5h.01" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"></path>
+              </svg>
+            </span>
+            <h3>Dock masquable</h3>
+            <p>Dash2Dock Lite, icônes 48 px, masquage automatique et clic pour réduire.</p>
+          </article>
+
+          <article class="feature reveal">
+            <span class="icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none">
+                <circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.5"></circle>
+                <path d="M12 3.5c2.6 2.3 4 5.3 4 8.5s-1.4 6.2-4 8.5c-2.6-2.3-4-5.3-4-8.5s1.4-6.2 4-8.5Z" stroke="currentColor" stroke-width="1.5"></path>
+                <path d="M3.5 12h17" stroke="currentColor" stroke-width="1.5"></path>
+              </svg>
+            </span>
+            <h3>Liquid Glass</h3>
+            <p>Blur my Shell : panneau, menus et notifications translucides, flou réglable.</p>
+          </article>
+
+          <article class="feature reveal">
+            <span class="icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none">
+                <path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5v-9Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"></path>
+                <path d="M12 12v9M4 7.5 12 12l8-4.5" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"></path>
+              </svg>
+            </span>
+            <h3>Fenêtres fluides</h3>
+            <p>Magic Lamp, coins arrondis, boutons macOS et raccourcis cohérents.</p>
+          </article>
+
+          <article class="feature reveal">
+            <span class="icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none">
+                <path d="M12 3.5v6M12 14.5v6M4.8 7.8l5.2 3M14 13.2l5.2 3M19.2 7.8l-5.2 3M10 13.2l-5.2 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
+                <circle cx="12" cy="12" r="2.2" stroke="currentColor" stroke-width="1.5"></circle>
+              </svg>
+            </span>
+            <h3>Applications</h3>
+            <p>Thème Firefox, ULauncher sur Super+Espace, polices et préférences assorties.</p>
+          </article>
+
+          <article class="feature reveal">
+            <span class="icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none">
+                <rect x="3" y="4.5" width="18" height="12" rx="2.5" stroke="currentColor" stroke-width="1.5"></rect>
+                <path d="M8 20h8M12 16.5V20" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
+              </svg>
+            </span>
+            <h3>Écran de connexion</h3>
+            <p>GDM Tahoe inclus par défaut, sauvegardé puis restaurable à la désinstallation.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="installation">
+      <div class="wrap">
+        <header class="section-head reveal">
+          <p class="eyebrow">Installation</p>
+          <h2>Trois étapes, une seule commande.</h2>
+          <p>Ubuntu 26.04, GNOME 50 et une session Wayland. <code>sudo</code> est demandé une fois, au début.</p>
+        </header>
+
+        <div class="steps">
+          <article class="step reveal">
+            <h3>Colle la ligne</h3>
+            <p>Le script télécharge le paquet de la dernière release et vérifie son SHA-256 avant de lancer le menu.</p>
+          </article>
+          <article class="step reveal">
+            <h3>Choisis ton profil</h3>
+            <p>Menu numéroté, mode léger automatique sous 6 Go de RAM, sauvegarde ciblée avant chaque modification.</p>
+          </article>
+          <article class="step reveal">
+            <h3>Reconnecte-toi</h3>
+            <p>Le thème du shell et les extensions s'appliquent à la reconnexion. Le GDM apparaît au redémarrage.</p>
+          </article>
+        </div>
+
+        <div class="terminal reveal">
+          <span class="prompt" aria-hidden="true">$</span>
+          <code id="cmd-install">curl -fsSL https://github.com/kiemaelise950-svg/Mac-kit/releases/latest/download/i -o /tmp/tahoe &amp;&amp; bash /tmp/tahoe</code>
+          <button class="copy" type="button" data-copy="cmd-install">Copier</button>
+        </div>
+        <p class="note reveal">
+          Après l'installation, la commande <code>tahoe</code> ouvre le menu : vérifier, réparer, reprendre ou désinstaller.
+        </p>
+      </div>
+    </section>
+
+    <section class="section" id="retour">
+      <div class="wrap">
+        <div class="revert reveal">
+          <div>
+            <p class="eyebrow">Retour</p>
+            <h2>Revenir à Ubuntu, exactement.</h2>
+            <p>
+              La sauvegarde enregistre les clés gsettings, dconf, les fichiers Firefox,
+              ULauncher et le GDM d'avant l'installation. La désinstallation les restaure.
+              Tes fichiers personnels ne sont jamais touchés.
+            </p>
+          </div>
+          <div>
+            <div class="terminal">
+              <span class="prompt" aria-hidden="true">$</span>
+              <code id="cmd-uninstall">tahoe uninstall</code>
+              <button class="copy" type="button" data-copy="cmd-uninstall">Copier</button>
+            </div>
+            <p class="note">
+              Sans sauvegarde, le profil Ubuntu d'origine est réappliqué et les paquets ajoutés sont proposés à la suppression.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="faq">
+      <div class="wrap">
+        <header class="section-head reveal">
+          <p class="eyebrow">Questions</p>
+          <h2>Avant de coller la ligne.</h2>
+        </header>
+
+        <div class="faq reveal">
+          <details>
+            <summary>Est-ce que ça marche sur Ubuntu 24.04 ?</summary>
+            <p>
+              La version 1 cible Ubuntu 26.04 avec GNOME 50. Les versions précédentes
+              ne sont pas testées : les schémas GNOME et le thème du shell peuvent différer.
+            </p>
+          </details>
+          <details>
+            <summary>Combien de RAM faut-il ?</summary>
+            <p>
+              À partir de 4 Go. Sous 6 Go, le mode léger est activé automatiquement :
+              flou des applications réduit et une seule variante de thème compilée.
+              L'option <code>--leger</code> force ce mode.
+            </p>
+          </details>
+          <details>
+            <summary>Puis-je revenir en arrière ?</summary>
+            <p>
+              Oui. <code>tahoe uninstall</code> restaure la sauvegarde exacte prise avant
+              l'installation. Si elle n'existe plus, le profil Ubuntu est réappliqué.
+            </p>
+          </details>
+          <details>
+            <summary>Pourquoi sudo est-il demandé ?</summary>
+            <p>
+              Pour installer les paquets système et appliquer le thème GDM. Le kit
+              rafraîchit la session sudo avant chaque opération privilégiée et affiche
+              la commande exécutée.
+            </p>
+          </details>
+          <details>
+            <summary>Est-ce un projet Apple ?</summary>
+            <p>
+              Non. Tahoe Kit est un projet indépendant, sous GPL-3, sans affiliation
+              avec Apple. Les thèmes tiers sont crédités dans le fichier NOTICE et
+              aucun fond d'écran Apple n'est redistribué.
+            </p>
+          </details>
+        </div>
+      </div>
+    </section>
   </main>
 
+  <footer class="footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div>
+          <a class="brand" href="#top">
+            <svg viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+              <rect width="64" height="64" rx="15" fill="#161b23"></rect>
+              <rect x="1" y="1" width="62" height="62" rx="14" fill="none" stroke="rgba(255,255,255,.18)"></rect>
+              <rect x="16" y="19" width="32" height="26" rx="6" fill="rgba(255,255,255,.12)" stroke="rgba(255,255,255,.5)"></rect>
+              <path d="M16 26h32" stroke="rgba(255,255,255,.45)"></path>
+              <circle cx="21" cy="22.5" r="1.7" fill="#6aa9ff"></circle>
+            </svg>
+            <span>Tahoe Kit</span>
+          </a>
+          <p>macOS Tahoe sur Ubuntu 26.04, en une ligne.</p>
+          <small>
+            Projet non officiel, sans affiliation avec Apple. Thèmes sous GPL-3,
+            crédités dans NOTICE. Fonds d'écran générés localement, jamais redistribués depuis macOS.
+          </small>
+        </div>
+        <div>
+          <nav class="footer-links" aria-label="Liens du projet">
+            <a href="https://github.com/kiemaelise950-svg/Mac-kit" rel="noopener">Dépôt</a>
+            <a href="https://github.com/kiemaelise950-svg/Mac-kit/releases" rel="noopener">Releases</a>
+            <a href="https://github.com/kiemaelise950-svg/Mac-kit/blob/main/README.md" rel="noopener">Documentation</a>
+            <a href="https://github.com/kiemaelise950-svg/Mac-kit/blob/main/CHANGELOG.md" rel="noopener">Changelog</a>
+            <a href="https://github.com/kiemaelise950-svg/Mac-kit/blob/main/LICENSE" rel="noopener">GPL-3</a>
+            <a href="https://github.com/kiemaelise950-svg/Mac-kit/issues" rel="noopener">Signaler un problème</a>
+          </nav>
+          <small>Version 0.2.0 · Ubuntu 26.04 · GNOME 50</small>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <dialog class="lightbox" id="lightbox" aria-label="Aperçu agrandi">
+    <form method="dialog">
+      <button class="close" type="submit" aria-label="Fermer l'aperçu">
+        <svg viewBox="0 0 20 20" fill="none" aria-hidden="true" focusable="false">
+          <path d="m5 5 10 10M15 5 5 15" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"></path>
+        </svg>
+      </button>
+    </form>
+    <img id="lightbox-img" src="assets/tahoe-desktop.webp" alt="">
+  </dialog>
+
+  <p class="sr-only" role="status" id="copy-status"></p>
+
   <script>
-    const btn = document.getElementById('copy');
-    const cmd = document.getElementById('cmd');
-    btn.addEventListener('click', async () => {
-      try {
-        await navigator.clipboard.writeText(cmd.textContent);
-        btn.textContent = 'Copié !';
-        setTimeout(() => { btn.textContent = 'Copier'; }, 1600);
-      } catch {
-        btn.textContent = 'Sélectionne le texte';
+    (() => {
+      const root = document.documentElement;
+      root.classList.add('js');
+
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+      const finePointer = window.matchMedia('(pointer: fine)');
+
+      /* Copie des commandes */
+      const status = document.getElementById('copy-status');
+      document.querySelectorAll('[data-copy]').forEach((button) => {
+        const source = document.getElementById(button.dataset.copy);
+        if (!source) return;
+        button.addEventListener('click', async () => {
+          const text = source.textContent.trim();
+          try {
+            await navigator.clipboard.writeText(text);
+            button.textContent = 'Copié';
+            button.dataset.done = 'true';
+            status.textContent = 'Commande copiée dans le presse-papiers.';
+            window.setTimeout(() => {
+              button.textContent = 'Copier';
+              delete button.dataset.done;
+            }, 2000);
+          } catch {
+            const range = document.createRange();
+            range.selectNodeContents(source);
+            const selection = window.getSelection();
+            selection.removeAllRanges();
+            selection.addRange(range);
+            button.textContent = 'Sélectionné';
+            status.textContent = 'Commande sélectionnée : copie manuelle nécessaire.';
+            window.setTimeout(() => { button.textContent = 'Copier'; }, 2600);
+          }
+        });
+      });
+
+      /* Navigation : ombre au défilement */
+      const nav = document.getElementById('nav');
+      const onScroll = () => nav.classList.toggle('is-scrolled', window.scrollY > 8);
+      onScroll();
+      window.addEventListener('scroll', onScroll, { passive: true });
+
+      /* Apparition douce */
+      const reveals = document.querySelectorAll('.reveal');
+      if (!('IntersectionObserver' in window) || reduceMotion.matches) {
+        reveals.forEach((el) => el.classList.add('in'));
+      } else {
+        const observer = new IntersectionObserver((entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('in');
+              observer.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
+        reveals.forEach((el) => observer.observe(el));
       }
-    });
+
+      /* Section courante dans la navigation */
+      const navLinks = [...document.querySelectorAll('.nav-links a')];
+      const sections = navLinks
+        .map((link) => document.querySelector(link.getAttribute('href')))
+        .filter(Boolean);
+      if ('IntersectionObserver' in window && sections.length) {
+        const spy = new IntersectionObserver((entries) => {
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            navLinks.forEach((link) => {
+              const active = link.getAttribute('href') === '#' + entry.target.id;
+              if (active) link.setAttribute('aria-current', 'location');
+              else link.removeAttribute('aria-current');
+            });
+          });
+        }, { rootMargin: '-45% 0px -50% 0px', threshold: 0 });
+        sections.forEach((section) => spy.observe(section));
+      }
+
+      /* Léger parallaxe sur la capture du héros */
+      const shot = document.querySelector('.hero-shot');
+      if (shot && finePointer.matches && !reduceMotion.matches) {
+        let frame = 0;
+        let px = 0;
+        let py = 0;
+        shot.addEventListener('pointermove', (event) => {
+          const rect = shot.getBoundingClientRect();
+          px = (event.clientX - rect.left) / rect.width - 0.5;
+          py = (event.clientY - rect.top) / rect.height - 0.5;
+          if (frame) return;
+          frame = requestAnimationFrame(() => {
+            frame = 0;
+            shot.style.setProperty('--ry', (px * 2.4).toFixed(2) + 'deg');
+            shot.style.setProperty('--rx', (-py * 1.8).toFixed(2) + 'deg');
+          });
+        });
+        shot.addEventListener('pointerleave', () => {
+          shot.style.setProperty('--rx', '0deg');
+          shot.style.setProperty('--ry', '0deg');
+        });
+      }
+
+      /* Visionneuse d'images */
+      const dialog = document.getElementById('lightbox');
+      const dialogImage = document.getElementById('lightbox-img');
+      document.querySelectorAll('[data-full]').forEach((button) => {
+        button.addEventListener('click', () => {
+          dialogImage.src = button.dataset.full;
+          dialogImage.alt = button.dataset.alt || '';
+          if (typeof dialog.showModal === 'function') dialog.showModal();
+          else window.open(button.dataset.full, '_blank', 'noopener');
+        });
+      });
+      if (dialog) {
+        dialog.addEventListener('click', (event) => {
+          if (event.target === dialog) dialog.close();
+        });
+      }
+
+      /* Lecture de la démonstration */
+      const videoCard = document.getElementById('video-card');
+      const video = document.getElementById('demo-video');
+      const play = videoCard ? videoCard.querySelector('.play') : null;
+      if (video && play) {
+        play.addEventListener('click', () => {
+          video.play();
+        });
+        video.addEventListener('play', () => videoCard.classList.add('is-playing'));
+        video.addEventListener('ended', () => {
+          videoCard.classList.remove('is-playing');
+        });
+      }
+    })();
   </script>
 </body>
 </html>

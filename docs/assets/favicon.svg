@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Tahoe Kit">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#2b3547"></stop>
+      <stop offset="1" stop-color="#0a0c10"></stop>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="15" fill="url(#g)"></rect>
+  <rect x="1" y="1" width="62" height="62" rx="14" fill="none" stroke="rgba(255,255,255,.2)"></rect>
+  <rect x="16" y="19" width="32" height="26" rx="6" fill="rgba(255,255,255,.12)" stroke="rgba(255,255,255,.55)"></rect>
+  <path d="M16 26h32" stroke="rgba(255,255,255,.5)"></path>
+  <circle cx="21" cy="22.5" r="1.7" fill="#6aa9ff"></circle>
+</svg>
