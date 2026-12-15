@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # shellcheck shell=bash
-# shellcheck disable=SC2034  # Couleurs consommées par les autres modules sourcés.
+# shellcheck disable=SC2034
 # Tahoe Kit — utilitaires communs
 
 # --- Couleurs (désactivées si pas de terminal ou NO_COLOR) ----------------
@@ -36,11 +36,20 @@ run() {
   "$@"
 }
 
+sudo_refresh() {
+  if (( DRY_RUN )); then
+    printf '%s\n' "${C_DIM}[dry-run]${C_RESET} sudo -v"
+    return 0
+  fi
+  sudo -v || die "sudo refusé : impossible d'appliquer les modifications système."
+}
+
 run_sudo() {
   if (( DRY_RUN )); then
     printf '%s\n' "${C_DIM}[dry-run] sudo${C_RESET} $*"
     return 0
   fi
+  sudo_refresh
   sudo "$@"
 }
 
@@ -49,9 +58,21 @@ have_cmd() { command -v "$1" >/dev/null 2>&1; }
 need_cmd() { have_cmd "$1" || die "Commande requise absente : $1"; }
 
 # --- État persistant ------------------------------------------------------
-state_set()   { printf '%s\n' "$2" > "${STATE_DIR:?}/$1"; }
+state_set() {
+  if (( DRY_RUN )); then
+    printf '%s\n' "${C_DIM}[dry-run]${C_RESET} state $1=$2"
+    return 0
+  fi
+  printf '%s\n' "$2" > "${STATE_DIR:?}/$1"
+}
 state_get()   { cat "${STATE_DIR:?}/$1" 2>/dev/null || true; }
-state_clear() { rm -f "${STATE_DIR:?}/$1"; }
+state_clear() {
+  if (( DRY_RUN )); then
+    printf '%s\n' "${C_DIM}[dry-run]${C_RESET} state clear $1"
+    return 0
+  fi
+  rm -f "${STATE_DIR:?}/$1"
+}
 
 # --- gsettings / dconf ----------------------------------------------------
 gset() {
@@ -60,6 +81,7 @@ gset() {
     printf '%s\n' "${C_DIM}[dry-run]${C_RESET} gsettings set $schema $key $val"
     return 0
   fi
+  if declare -F backup_gsetting >/dev/null; then backup_gsetting "$schema" "$key"; fi
   gsettings set "$schema" "$key" "$val"
 }
 
@@ -69,6 +91,7 @@ gset_schema() {
     printf '%s\n' "${C_DIM}[dry-run]${C_RESET} gsettings --schemadir $schemadir set $schema $key $val"
     return 0
   fi
+  if declare -F backup_gsetting_schema >/dev/null; then backup_gsetting_schema "$schemadir" "$schema" "$key"; fi
   gsettings --schemadir "$schemadir" set "$schema" "$key" "$val"
 }
 
@@ -78,6 +101,7 @@ dconf_set() {
     printf '%s\n' "${C_DIM}[dry-run]${C_RESET} dconf write $key $val"
     return 0
   fi
+  if declare -F backup_dconf >/dev/null; then backup_dconf "$key"; fi
   dconf write "$key" "$val"
 }
 

@@ -37,6 +37,7 @@ gdm_apply() {
   if (( DRY_RUN )); then
     printf '%s\n' "${C_DIM}[dry-run] sudo (cd $repo && ./tweaks.sh ${args[*]})"
   else
+    sudo_refresh
     ( cd "$repo" && sudo ./tweaks.sh "${args[@]}" )
   fi
 

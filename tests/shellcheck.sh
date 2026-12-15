@@ -4,7 +4,7 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
-files=(i bin/tahoe lib/*.sh)
+files=(i bin/tahoe lib/*.sh scripts/*.sh tests/*.sh)
 status=0
 
 for f in "${files[@]}"; do

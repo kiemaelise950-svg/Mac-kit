@@ -2,6 +2,48 @@
 
 Toutes les versions notables de Tahoe Kit.
 
+## [0.2.0] — 2026-12-15
+
+Version « reliable » : la ligne unique peut être construite et testée de bout en
+bout sans dépendre du profil de la machine de développement.
+
+### Ajouté
+
+- `scripts/fetch-payload.sh` 100 % autonome : clone les dépôts aux commits
+  épinglés, compile GTK4 depuis les sources, extrait Firefox et ULauncher.
+- Extensions GNOME téléchargées par `version_tag` + SHA-256, et vérifiées avant
+  installation ; plus de « dernière version compatible » implicite.
+- Workflow `release.yml` : build, smoke test local, publication des assets et
+  smoke test de la release publique sur tag `v*`.
+- `tests/smoke.sh` : télécharge `i`, vérifie le SHA-256, extrait, lance
+  `--version` / `--help` et recontrôle les zips du payload.
+- `tests/backup.sh` : test de la sauvegarde/restauration avec `gsettings`,
+  `dconf` et `gnome-extensions` simulés, sans toucher au profil réel.
+- CI : `shellcheck -x`, test de sauvegarde et smoke test en plus du build.
+- `lib/backup.sh` : sauvegarde ciblée des clés gsettings/dconf et des fichiers
+  touchés (Firefox, ULauncher), avec manifeste.
+- `uninstall` restaure le profil exact d'avant l'installation quand une
+  sauvegarde existe ; sinon, revenir au profil Ubuntu reste le fallback.
+- État persistant : mode (`normal`/`leger`), options, phase en cours.
+- Reprise d'une installation interrompue (menu + action `resume`).
+- `repair` respecte le mode et les options enregistrés.
+- Message de déconnexion/reconnexion systématique, même avec `--no-gdm`.
+- Rafraîchissement de `sudo` avant chaque opération privilégiée.
+- Liens GTK4 relatifs : le payload fonctionne pour n'importe quel `$HOME`.
+
+### Corrigé
+
+- `--dry-run` n'écrit plus l'état persistant et n'appelle plus `gsettings` en
+  direct depuis `wallpaper.sh`.
+- `repair` ne perd plus le mode léger.
+- Nettoyage ULauncher / Firefox plus complet à la désinstallation.
+
+### Limites connues
+
+- Ubuntu 26.04 uniquement.
+- Interface CLI en français seulement (README anglais fourni).
+- Captures d'écran et GIF encore à ajouter après le test VM.
+
 ## [0.1.0] — 2026-12-14
 
 Première version fonctionnelle.

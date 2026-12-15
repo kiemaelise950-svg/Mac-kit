@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Tahoe Kit — installateur macOS Tahoe pour Ubuntu 26.04
-# shellcheck disable=SC2034  # Variables partagées avec les modules lib/*.sh sourcés.
 set -Eeuo pipefail
+# shellcheck disable=SC2034
 
 SELF="$(readlink -f "${BASH_SOURCE[0]}")"
 ROOT="$(cd "$(dirname "$SELF")/.." && pwd)"
@@ -10,6 +10,7 @@ VERSION="$(cat "$ROOT/VERSION" 2>/dev/null || echo dev)"
 STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/tahoe-kit"
 CACHE_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/tahoe-kit"
 CONFIG_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/tahoe-kit"
+# shellcheck disable=SC2034
 PAYLOAD_DIR="$ROOT/payload"
 mkdir -p "$STATE_DIR" "$CACHE_DIR" "$CONFIG_DIR"
 
@@ -18,10 +19,13 @@ ASSUME_YES=0
 IGNORE_OS=0
 MINIMAL=0
 MODE="normal"
+MODE_EXPLICIT=0
 WITH_GDM=1
 WITH_ULAUNCHER=1
 WITH_FIREFOX=1
 ACTION=""
+RESUME_INDEX=0
+PHASES=(preflight deps theme icons extensions settings wallpaper gdm verify)
 
 if [[ -t 1 ]]; then export TAHOE_COLOR=1; else export TAHOE_COLOR=0; fi
 
@@ -30,6 +34,8 @@ exec > >(tee -a "$LOG_FILE") 2>&1
 
 # shellcheck source=../lib/common.sh
 source "$ROOT/lib/common.sh"
+# shellcheck source=../lib/backup.sh
+source "$ROOT/lib/backup.sh"
 # shellcheck source=../lib/ui.sh
 source "$ROOT/lib/ui.sh"
 # shellcheck source=../lib/preflight.sh
@@ -63,9 +69,53 @@ on_error() {
   [[ -n "$phase" ]] || phase="inconnue"
   err "Échec (code $rc) — phase : $phase"
   err "Journal : $LOG_FILE"
+  if install_incomplete 2>/dev/null; then
+    info "Relance le kit : le menu proposera de reprendre à cette phase."
+  fi
   exit "$rc"
 }
 trap on_error ERR
+
+phase_index() {
+  local phase="$1" i
+  [[ "$phase" == "preflight-échec" ]] && phase="preflight"
+  for i in "${!PHASES[@]}"; do
+    if [[ "${PHASES[$i]}" == "$phase" ]]; then
+      printf '%s\n' "$i"
+      return 0
+    fi
+  done
+  printf '0\n'
+}
+
+install_incomplete() {
+  local phase
+  phase="$(state_get phase)"
+  [[ -n "$phase" && "$phase" != "terminé" ]]
+}
+
+persist_state() {
+  state_set mode "$MODE"
+  state_set gdm "$WITH_GDM"
+  state_set ulauncher "$WITH_ULAUNCHER"
+  state_set firefox "$WITH_FIREFOX"
+  state_set minimal "$MINIMAL"
+}
+
+load_state() {
+  local value
+  value="$(state_get mode)"
+  if (( ! MODE_EXPLICIT )) && [[ -n "$value" ]]; then MODE="$value"; fi
+  value="$(state_get gdm)"
+  if [[ -n "$value" ]]; then WITH_GDM="$value"; fi
+  value="$(state_get ulauncher)"
+  if [[ -n "$value" ]]; then WITH_ULAUNCHER="$value"; fi
+  value="$(state_get firefox)"
+  if [[ -n "$value" ]]; then WITH_FIREFOX="$value"; fi
+  value="$(state_get minimal)"
+  if [[ -n "$value" ]]; then MINIMAL="$value"; fi
+  if [[ "$MODE" == "leger" ]]; then MINIMAL=1; fi
+}
 
 usage() {
   cat <<EOF
@@ -75,6 +125,7 @@ Usage : tahoe [ACTION] [OPTIONS]
 
 Actions :
   install        Installer Tahoe (ou ouvrir le menu si absent)
+  resume         Reprendre une installation interrompue
   verify         Vérifier l'installation (doctor)
   repair         Réappliquer les réglages et le GDM
   uninstall      Revenir à Ubuntu d'origine
@@ -99,13 +150,16 @@ EOF
 parse_args() {
   while (( $# )); do
     case "$1" in
-      install | verify | doctor | repair | uninstall) ACTION="$1" ;;
+      install | resume | verify | doctor | repair | uninstall) ACTION="$1" ;;
       --dry-run) DRY_RUN=1 ;;
       --yes | -y) ASSUME_YES=1 ;;
-      --leger | --light) MODE="leger"; MINIMAL=1 ;;
+      --leger | --light) MODE="leger"; MINIMAL=1; MODE_EXPLICIT=1 ;;
       --minimal) MINIMAL=1 ;;
       --no-gdm) WITH_GDM=0 ;;
-      --ignore-os) IGNORE_OS=1 ;;
+      --ignore-os)
+        # shellcheck disable=SC2034
+        IGNORE_OS=1
+        ;;
       --debug) set -x ;;
       -h | --help) usage; exit 0 ;;
       -V | --version) printf '%s\n' "$VERSION"; exit 0 ;;
@@ -162,73 +216,91 @@ recap() {
 }
 
 run_install() {
-  local total=9 n=0
+  local total=${#PHASES[@]} n=0 phase idx
   state_set phase "init"
+  backup_activate
 
-  n=$((n + 1))
-  ui_step "$n/$total" "Vérifications système"
-  state_set phase "preflight"
-  if (( PF_DONE )); then
-    ok "Vérifications déjà effectuées."
-  elif ! pf_run; then
-    state_set phase "preflight-échec"
-    return 1
-  fi
+  for phase in "${PHASES[@]}"; do
+    n=$((n + 1))
+    idx="$(phase_index "$phase")"
 
-  n=$((n + 1))
-  ui_step "$n/$total" "Dépendances"
-  state_set phase "deps"
-  deps_install
+    # Une reprise saute les phases déjà validées, sauf le préflight (rapide).
+    if (( idx < RESUME_INDEX )) && [[ "$phase" != "preflight" ]]; then
+      info "Phase $n/$total déjà validée : $phase."
+      continue
+    fi
 
-  n=$((n + 1))
-  ui_step "$n/$total" "Thème MacTahoe"
-  state_set phase "theme"
-  theme_install
+    case "$phase" in
+      preflight)
+        ui_step "$n/$total" "Vérifications système"
+        state_set phase "preflight"
+        if (( PF_DONE )); then
+          ok "Vérifications déjà effectuées."
+        elif ! pf_run; then
+          state_set phase "preflight-échec"
+          backup_deactivate
+          return 1
+        fi
+        ;;
+      deps)
+        ui_step "$n/$total" "Dépendances"
+        state_set phase "deps"
+        deps_install
+        ;;
+      theme)
+        ui_step "$n/$total" "Thème MacTahoe"
+        state_set phase "theme"
+        theme_install
+        ;;
+      icons)
+        ui_step "$n/$total" "Icônes et police Inter"
+        state_set phase "icons"
+        icons_install
+        font_install
+        ;;
+      extensions)
+        ui_step "$n/$total" "Extensions GNOME"
+        state_set phase "extensions"
+        ext_install
+        ;;
+      settings)
+        ui_step "$n/$total" "Réglages du bureau"
+        state_set phase "settings"
+        settings_apply "$MODE"
+        if (( WITH_ULAUNCHER )); then ulauncher_setup; fi
+        if (( WITH_FIREFOX )); then firefox_setup; fi
+        ;;
+      wallpaper)
+        ui_step "$n/$total" "Fond d'écran"
+        state_set phase "wallpaper"
+        wallpaper_generate
+        ;;
+      gdm)
+        ui_step "$n/$total" "Écran de connexion (GDM)"
+        state_set phase "gdm"
+        if (( WITH_GDM )); then
+          gdm_apply "$WALLPAPER_DIR/tahoe-day.jpg"
+        else
+          info "GDM ignoré."
+        fi
+        ;;
+      verify)
+        ui_step "$n/$total" "Vérification finale"
+        state_set phase "verify"
+        verify_run || true
+        ;;
+    esac
+  done
 
-  n=$((n + 1))
-  ui_step "$n/$total" "Icônes et police Inter"
-  state_set phase "icons"
-  icons_install
-  font_install
-
-  n=$((n + 1))
-  ui_step "$n/$total" "Extensions GNOME"
-  state_set phase "extensions"
-  ext_install
-
-  n=$((n + 1))
-  ui_step "$n/$total" "Réglages du bureau"
-  state_set phase "settings"
-  settings_apply "$MODE"
-  if (( WITH_ULAUNCHER )); then ulauncher_setup; fi
-  if (( WITH_FIREFOX )); then firefox_setup; fi
-
-  n=$((n + 1))
-  ui_step "$n/$total" "Fond d'écran"
-  state_set phase "wallpaper"
-  wallpaper_generate
-
-  n=$((n + 1))
-  ui_step "$n/$total" "Écran de connexion (GDM)"
-  state_set phase "gdm"
-  if (( WITH_GDM )); then
-    gdm_apply "$WALLPAPER_DIR/tahoe-day.jpg"
-  else
-    info "GDM ignoré."
-  fi
-
-  n=$((n + 1))
-  ui_step "$n/$total" "Vérification finale"
-  state_set phase "verify"
-  verify_run || true
-
+  backup_deactivate
   state_set phase "terminé"
   state_set installed "$(date -Iseconds)"
 
   echo
   ok "Installation terminée."
+  info "Déconnecte-toi puis reconnecte-toi (ou redémarre) pour appliquer le thème du shell et les extensions."
   if (( WITH_GDM )); then
-    info "Redémarre pour appliquer le thème GDM."
+    info "Le thème GDM sera visible après redémarrage."
   fi
   info "Journal : $LOG_FILE"
 }
@@ -259,8 +331,27 @@ cmd_install() {
   if (( WITH_GDM )); then
     info "Le GDM nécessite sudo (demandé une seule fois)."
     if (( ! DRY_RUN )); then
-      sudo -v || die "sudo refusé : impossible de configurer le GDM."
+      sudo_refresh
     fi
+  fi
+
+  persist_state
+  RESUME_INDEX=0
+  run_install
+}
+
+cmd_resume() {
+  if ! install_incomplete; then
+    info "Aucune installation interrompue à reprendre."
+    return 0
+  fi
+
+  load_state
+  RESUME_INDEX="$(phase_index "$(state_get phase)")"
+  ui_header "Reprise de l'installation" "Phase interrompue : $(state_get phase)"
+
+  if (( WITH_GDM )) && (( ! DRY_RUN )); then
+    sudo_refresh
   fi
 
   run_install
@@ -276,18 +367,23 @@ cmd_verify() {
 
 cmd_repair() {
   ui_header "Réparation de l'installation"
+  load_state
+  if backup_exists; then backup_activate; fi
   settings_apply "$MODE"
-  if have_cmd ulauncher; then
+  if (( WITH_ULAUNCHER )) && have_cmd ulauncher; then
     ulauncher_shortcut
   fi
   if (( WITH_GDM )); then
     gdm_apply "$WALLPAPER_DIR/tahoe-day.jpg"
   fi
+  backup_deactivate
   verify_run || true
-  ok "Réparation terminée. Redémarre pour appliquer le GDM."
+  ok "Réparation terminée."
+  info "Déconnecte-toi puis reconnecte-toi (ou redémarre) pour appliquer le thème du shell et le GDM."
 }
 
 cmd_uninstall() {
+  backup_deactivate
   uninstall_run
 }
 
@@ -295,13 +391,22 @@ main_menu() {
   pf_run >/dev/null 2>&1 || true
   ui_header "Tahoe Kit $VERSION" "$(pf_summary)"
 
+  local -a opts=(
+    "Installer Tahoe complet (recommandé)"
+    "Installer Tahoe sans le GDM"
+    "Vérifier / réparer l'installation"
+    "Revenir à Ubuntu d'origine"
+  )
+  local resume_idx=0
+  if install_incomplete; then
+    opts+=("Reprendre l'installation interrompue (phase : $(state_get phase))")
+    resume_idx=${#opts[@]}
+  fi
+  opts+=("Quitter")
+  local quit_idx=${#opts[@]}
+
   local choice
-  choice="$(ask_choice "Que veux-tu faire ?" 1 \
-    "Installer Tahoe complet (recommandé)" \
-    "Installer Tahoe sans le GDM" \
-    "Vérifier / réparer l'installation" \
-    "Revenir à Ubuntu d'origine" \
-    "Quitter")"
+  choice="$(ask_choice "Que veux-tu faire ?" 1 "${opts[@]}")"
 
   case "$choice" in
     1)
@@ -319,7 +424,8 @@ main_menu() {
       fi
       ;;
     4) cmd_uninstall ;;
-    5) exit 0 ;;
+    "$quit_idx") exit 0 ;;
+    "$resume_idx") cmd_resume ;;
   esac
 }
 
@@ -327,6 +433,7 @@ main() {
   parse_args "$@"
   case "${ACTION:-}" in
     install) cmd_install ;;
+    resume) cmd_resume ;;
     verify | doctor) cmd_verify ;;
     repair) cmd_repair ;;
     uninstall) cmd_uninstall ;;

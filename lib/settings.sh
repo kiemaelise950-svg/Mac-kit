@@ -185,6 +185,12 @@ settings_gtk4() {
   run mkdir -p "$dest"
   run cp -a "$src/." "$dest/"
   run touch "$dest/.tahoe-kit"
+
+  # Liens relatifs : le payload est partagé entre utilisateurs et machines.
+  if (( ! DRY_RUN )) && [[ -f "$dest/gtk-Dark.css" ]]; then
+    ln -sfn gtk-Dark.css "$dest/gtk.css"
+    ln -sfn gtk-Dark.css "$dest/gtk-dark.css"
+  fi
 }
 
 # --- Raccourci ULauncher (Super+Espace) -----------------------------------
@@ -249,6 +255,7 @@ ulauncher_setup() {
     deb="$(find "$PAYLOAD_DIR" -maxdepth 3 -name 'ulauncher*.deb' -print -quit 2>/dev/null)"
     if [[ -n "$deb" ]]; then
       info "Installation d'ULauncher…"
+      state_set ulauncher_installed 1
       run_sudo apt-get install -y "$deb"
     else
       warn "ULauncher absent et aucun .deb dans le payload : étape ignorée."
@@ -270,6 +277,7 @@ ulauncher_setup() {
   fi
 
   local cfg="$HOME/.config/ulauncher/settings.json"
+  backup_path "$cfg"
   if (( ! DRY_RUN )) && [[ -f "$cfg" ]] && have_cmd jq; then
     local tmp
     tmp="$(mktemp)"
@@ -277,11 +285,9 @@ ulauncher_setup() {
   fi
 
   local autostart="$HOME/.config/autostart/ulauncher.desktop"
+  backup_path "$autostart"
   if (( ! DRY_RUN )); then
     mkdir -p "$(dirname "$autostart")"
-    if [[ -f "$autostart" && ! -f "$autostart.tahoe-backup" ]]; then
-      cp -a "$autostart" "$autostart.tahoe-backup"
-    fi
     cat >"$autostart" <<'DESKTOP'
 [Desktop Entry]
 Type=Application
@@ -323,8 +329,11 @@ firefox_setup() {
   fi
 
   for profile in "${profiles[@]}"; do
+    backup_path "$profile/chrome"
+    backup_path "$profile/prefs.js"
     run mkdir -p "$profile/chrome"
     run cp -a "$src/." "$profile/chrome/"
+    run touch "$profile/.tahoe-kit-firefox"
     if (( ! DRY_RUN )) && ! grep -q 'legacyUserProfileCustomizations' "$profile/prefs.js" 2>/dev/null; then
       printf 'user_pref("toolkit.legacyUserProfileCustomizations.stylesheets", true);\n' >>"$profile/prefs.js"
     fi

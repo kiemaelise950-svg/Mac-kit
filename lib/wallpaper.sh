@@ -27,9 +27,9 @@ wallpaper_generate() {
     -compose blend -define compose:args=40 -composite -quality 92 \
     "$WALLPAPER_DIR/tahoe-night.jpg"
 
-  gsettings set org.gnome.desktop.background picture-uri "file://$WALLPAPER_DIR/tahoe-day.jpg"
-  gsettings set org.gnome.desktop.background picture-uri-dark "file://$WALLPAPER_DIR/tahoe-night.jpg"
-  gsettings set org.gnome.desktop.screensaver picture-uri "file://$WALLPAPER_DIR/tahoe-night.jpg"
+  gset org.gnome.desktop.background picture-uri "file://$WALLPAPER_DIR/tahoe-day.jpg"
+  gset org.gnome.desktop.background picture-uri-dark "file://$WALLPAPER_DIR/tahoe-night.jpg"
+  gset org.gnome.desktop.screensaver picture-uri "file://$WALLPAPER_DIR/tahoe-night.jpg"
 
   ok "Fonds Tahoe générés dans $WALLPAPER_DIR."
 }

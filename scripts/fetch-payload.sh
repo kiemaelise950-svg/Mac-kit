@@ -1,131 +1,178 @@
 #!/usr/bin/env bash
-# Remplit payload/ avec les composants vendorisés :
-#   - zips d'extensions GNOME (versions épinglées)
-#   - overrides GTK4
-#   - thème Firefox
-#   - thème ULauncher + .deb
+# Remplit payload/ avec les composants vendorisés, sans dépendre du profil local :
+#   - zips d'extensions GNOME (versions + SHA-256 épinglés dans manifest.lock)
+#   - overrides GTK4 compilés depuis MacTahoe-gtk-theme
+#   - thème Firefox extrait du même dépôt
+#   - thème ULauncher + .deb vérifié
 #
 # Usage : ./scripts/fetch-payload.sh
 set -Eeuo pipefail
 
 cd "$(dirname "$0")/.."
 
-SHELL_VERSION="${SHELL_VERSION:-50}"
+# shellcheck source=../manifest.lock
+source ./manifest.lock
+
 PAYLOAD="payload"
 EXT="$PAYLOAD/extensions"
-UA_DEB_URL="https://github.com/Ulauncher/Ulauncher/releases/download/5.16.3/ulauncher_5.16.3_all.deb"
+WORK="$(mktemp -d)"
+trap 'rm -rf "$WORK"' EXIT
 
 mkdir -p "$EXT" "$PAYLOAD/gtk-4.0" "$PAYLOAD/firefox/chrome" "$PAYLOAD/ulauncher/themes"
-: >"$EXT/manifest.tsv"
 
 fail() { printf '✗ %s\n' "$*" >&2; exit 1; }
 note() { printf '• %s\n' "$*"; }
 
 command -v curl >/dev/null || fail "curl requis"
+command -v git >/dev/null || fail "git requis"
 command -v jq >/dev/null || fail "jq requis"
+command -v unzip >/dev/null || fail "unzip requis"
+command -v sassc >/dev/null || fail "sassc requis"
+command -v glib-compile-resources >/dev/null || fail "libglib2.0-dev-bin requis"
 
-# EGO est parfois servi par un nœud au certificat incorrect : on réessaie.
-fetch_ego_json() {
-  local url="$1" out="$2"
-  for _ in 1 2 3 4 5; do
-    if curl -fsS --http1.1 --retry 2 --retry-delay 1 --max-time 20 "$url" -o "$out"; then
-      return 0
+fetch_url() {
+  local url="$1" out="$2" sha="${3:-}" attempt
+  for attempt in 1 2 3 4; do
+    if curl -fsSL --http1.1 --retry 3 --retry-all-errors --retry-delay 1 \
+      --max-time 180 "$url" -o "$out"; then
+      if [[ -z "$sha" ]]; then
+        return 0
+      fi
+      if [[ "$(sha256sum "$out" | cut -d' ' -f1)" == "$sha" ]]; then
+        return 0
+      fi
+      printf '  ! SHA-256 inattendu (tentative %s), nouveau téléchargement…\n' "$attempt" >&2
+      rm -f "$out"
     fi
     sleep 1
   done
   return 1
 }
 
-# --- Extensions GNOME ------------------------------------------------------
-fetch_ext() {
-  local uuid="$1"
-  local version download file url
-
-  fetch_ego_json \
-    "https://extensions.gnome.org/extension-info/?uuid=${uuid}&shell_version=${SHELL_VERSION}" \
-    "$EXT/.info.json" \
-    || fail "EGO injoignable pour $uuid"
-
-  version="$(jq -r '.version // empty' "$EXT/.info.json")"
-  download="$(jq -r '.download_url // empty' "$EXT/.info.json")"
-  [[ -n "$version" && -n "$download" ]] || fail "Extension introuvable pour GNOME $SHELL_VERSION : $uuid"
-
-  if [[ "$download" == http* ]]; then
-    url="$download"
-  else
-    url="https://extensions.gnome.org${download}"
-  fi
-
-  file="$EXT/${uuid}-v${version}.zip"
-  if [[ ! -f "$file" ]]; then
-    curl -fsSL --http1.1 --retry 3 --retry-all-errors --retry-delay 1 \
-      --max-time 120 "$url" -o "$file" \
-      || fail "Téléchargement impossible : $uuid"
-  fi
-
-  printf '%s\t%s\t%s\n' "$uuid" "$version" "$(sha256sum "$file" | cut -d' ' -f1)" >>"$EXT/manifest.tsv"
-  printf '  %-55s v%s\n' "$uuid" "$version"
+# Clone superficiel d'un commit précis, sans dépendre de la branche par défaut.
+git_fetch_ref() {
+  local url="$1" ref="$2" dest="$3"
+  rm -rf "$dest"
+  mkdir -p "$dest"
+  git -C "$dest" init --quiet
+  git -C "$dest" remote add origin "$url"
+  git -C "$dest" fetch --quiet --depth 1 origin "$ref"
+  git -C "$dest" checkout --quiet FETCH_HEAD
+  local got
+  got="$(git -C "$dest" rev-parse HEAD)"
+  [[ "$got" == "$ref" ]] || fail "Commit inattendu pour $url : $got (attendu $ref)"
 }
 
-note "Extensions GNOME (Shell $SHELL_VERSION)"
-fetch_ext user-theme@gnome-shell-extensions.gcampax.github.com
-fetch_ext blur-my-shell@aunetx
-fetch_ext dash2dock-lite@icedman.github.com
-fetch_ext compiz-alike-magic-lamp-effect@hermes83.github.com
-fetch_ext quick-settings-tweaks@qwreey
+# --- Extensions GNOME ------------------------------------------------------
+fetch_extensions() {
+  local spec uuid version tag sha file meta_version
+  note "Extensions GNOME (versions épinglées)"
+  : >"$EXT/manifest.tsv"
+
+  for spec in "${EXTENSION_SPECS[@]}"; do
+    IFS='|' read -r uuid version tag sha <<<"$spec"
+    file="$EXT/${uuid}-v${version}.zip"
+
+    if [[ -f "$file" && "$(sha256sum "$file" | cut -d' ' -f1)" != "$sha" ]]; then
+      printf '  ! zip local invalide, suppression : %s\n' "$(basename "$file")" >&2
+      rm -f "$file"
+    fi
+
+    if [[ ! -f "$file" ]]; then
+      local url="https://extensions.gnome.org/download-extension/${uuid}.shell-extension.zip?version_tag=${tag}"
+      fetch_url "$url" "$file" "$sha" || fail "Téléchargement ou vérification impossible : $uuid v$version"
+    fi
+
+    meta_version="$(unzip -p "$file" metadata.json 2>/dev/null | jq -r '.version // empty' || true)"
+    [[ "$meta_version" == "$version" ]] \
+      || fail "$uuid : metadata.json annonce la version ${meta_version:-inconnue}, attendu $version"
+
+    printf '%s\t%s\t%s\n' "$uuid" "$version" "$sha" >>"$EXT/manifest.tsv"
+    printf '  %-55s v%s\n' "$uuid" "$version"
+  done
+
+  # Supprime les anciens zips qui ne correspondent plus au manifeste.
+  local zip expected
+  expected="$(awk -F'\t' '{ print $1 "-v" $2 ".zip" }' "$EXT/manifest.tsv")"
+  for zip in "$EXT"/*.zip; do
+    [[ -e "$zip" ]] || continue
+    grep -qxF "$(basename "$zip")" <<<"$expected" || rm -f "$zip"
+  done
+}
 
 # --- GTK4 ------------------------------------------------------------------
-note "Overrides GTK4"
-rm -rf "$PAYLOAD/gtk-4.0"
-mkdir -p "$PAYLOAD/gtk-4.0"
-if [[ -d "$HOME/.config/gtk-4.0.mactahoe" ]]; then
-  cp -a "$HOME/.config/gtk-4.0.mactahoe/." "$PAYLOAD/gtk-4.0/"
-elif [[ -d "$HOME/.config/gtk-4.0" ]]; then
-  cp -a "$HOME/.config/gtk-4.0/." "$PAYLOAD/gtk-4.0/"
-else
-  fail "Aucun dossier GTK4 MacTahoe trouvé"
-fi
-printf '  %s fichiers\n' "$(find "$PAYLOAD/gtk-4.0" -type f | wc -l)"
+fetch_gtk4() {
+  local repo="$WORK/MacTahoe-gtk-theme"
+  note "Overrides GTK4 (compilation depuis $REF_MACTAHOE_GTK)"
+  git_fetch_ref "$REPO_MACTAHOE_GTK" "$REF_MACTAHOE_GTK" "$repo"
+
+  local src="$repo/src"
+  cp "$src/sass/_gtk-base.scss" "$src/sass/_gtk-base-temp.scss"
+  cp "$src/sass/_theme-options.scss" "$src/sass/_theme-options-temp.scss"
+
+  # Mêmes options que le profil de référence du kit : accent bleu, GTK 4.16+
+  # (propriétés CSS nommées) et fenêtres maximisées arrondies.
+  sed -i "/\$theme/s/default/blue/" "$src/sass/_gtk-base-temp.scss"
+  sed -i "/\$gnome_version/s/old/new/" "$src/sass/_gtk-base-temp.scss"
+  sed -i "/\$max_window_style/s/square/round/" "$src/sass/_theme-options-temp.scss"
+
+  rm -rf "$PAYLOAD/gtk-4.0"
+  mkdir -p "$PAYLOAD/gtk-4.0/assets" "$PAYLOAD/gtk-4.0/windows-assets"
+
+  sassc -t expanded "$src/main/gtk-4.0/gtk-Light.scss" "$PAYLOAD/gtk-4.0/gtk-Light.css"
+  sassc -t expanded "$src/main/gtk-4.0/gtk-Dark.scss" "$PAYLOAD/gtk-4.0/gtk-Dark.css"
+
+  cp -a "$src/assets/gtk/common-assets/assets/." "$PAYLOAD/gtk-4.0/assets/"
+  mkdir -p "$PAYLOAD/gtk-4.0/assets/scalable"
+  cp -a "$src/assets/gtk/scalable/." "$PAYLOAD/gtk-4.0/assets/scalable/"
+  cp -a "$src/assets/gtk/windows-assets/titlebutton/." "$PAYLOAD/gtk-4.0/windows-assets/"
+
+  # Liens relatifs : le payload doit fonctionner pour n'importe quel $HOME.
+  ln -sfn gtk-Dark.css "$PAYLOAD/gtk-4.0/gtk.css"
+  ln -sfn gtk-Dark.css "$PAYLOAD/gtk-4.0/gtk-dark.css"
+
+  printf '  %s fichiers\n' "$(find "$PAYLOAD/gtk-4.0" -type f | wc -l)"
+}
 
 # --- Firefox ---------------------------------------------------------------
-note "Thème Firefox"
-rm -rf "$PAYLOAD/firefox/chrome"
-mkdir -p "$PAYLOAD/firefox/chrome"
-fx_src=""
-for candidate in \
-  "$HOME/snap/firefox/common/.mozilla/firefox/firefox-themes" \
-  "$HOME/.mozilla/firefox/firefox-themes"; do
-  [[ -d "$candidate" ]] && fx_src="$candidate" && break
-done
-if [[ -n "$fx_src" ]]; then
-  cp -a "$fx_src/." "$PAYLOAD/firefox/chrome/"
-  printf '  source : %s\n' "$fx_src"
-else
-  printf '  ! thème Firefox introuvable, étape ignorée\n'
-fi
+fetch_firefox() {
+  local src="$WORK/MacTahoe-gtk-theme/other/firefox"
+  note "Thème Firefox"
+  rm -rf "$PAYLOAD/firefox/chrome"
+  mkdir -p "$PAYLOAD/firefox/chrome"
+
+  cp -a "$src/MacTahoe" "$PAYLOAD/firefox/chrome/"
+  cp -a "$src/customChrome.css" "$src/userChrome.css" "$src/userContent.css" "$PAYLOAD/firefox/chrome/"
+  printf '  %s fichiers\n' "$(find "$PAYLOAD/firefox/chrome" -type f | wc -l)"
+}
 
 # --- ULauncher -------------------------------------------------------------
-note "Thème ULauncher"
-rm -rf "$PAYLOAD/ulauncher/themes"
-mkdir -p "$PAYLOAD/ulauncher/themes"
-ua_src="$HOME/.local/src/ulauncher-liquid-glass"
-if [[ -d "$ua_src/liquid-glass-dark" ]]; then
-  cp -a "$ua_src/liquid-glass-dark" "$ua_src/liquid-glass-light" "$PAYLOAD/ulauncher/themes/"
-  printf '  thèmes copiés depuis %s\n' "$ua_src"
-else
-  printf '  ! dépôt ULauncher introuvable, étape ignorée\n'
-fi
+fetch_ulauncher() {
+  local repo="$WORK/ulauncher-liquid-glass"
+  note "Thème ULauncher"
+  git_fetch_ref "$REPO_ULAUNCHER_LG" "$REF_ULAUNCHER_LG" "$repo"
 
-note "ULauncher (.deb)"
-ua_deb="$PAYLOAD/ulauncher/ulauncher_5.16.3_all.deb"
-if [[ ! -f "$ua_deb" ]]; then
-  curl -fsSL --http1.1 --retry 3 --retry-all-errors --retry-delay 1 \
-    --max-time 180 "$UA_DEB_URL" -o "$ua_deb" \
-    || printf '  ! téléchargement du .deb impossible\n'
-fi
-[[ -f "$ua_deb" ]] && printf '  %s (%s)\n' "$ua_deb" "$(du -h "$ua_deb" | cut -f1)"
+  rm -rf "$PAYLOAD/ulauncher/themes"
+  mkdir -p "$PAYLOAD/ulauncher/themes"
+  cp -a "$repo/liquid-glass-dark" "$repo/liquid-glass-light" "$PAYLOAD/ulauncher/themes/"
 
-rm -f "$EXT/.info.json"
+  note "ULauncher (.deb)"
+  local deb="$PAYLOAD/ulauncher/ulauncher_5.16.3_all.deb"
+  if [[ -f "$deb" && "$(sha256sum "$deb" | cut -d' ' -f1)" != "$ULAUNCHER_DEB_SHA256" ]]; then
+    printf '  ! .deb local invalide, suppression\n' >&2
+    rm -f "$deb"
+  fi
+  if [[ ! -f "$deb" ]]; then
+    fetch_url "$ULAUNCHER_DEB_URL" "$deb" "$ULAUNCHER_DEB_SHA256" \
+      || fail "Téléchargement ou vérification du .deb ULauncher impossible"
+  fi
+  printf '  %s (%s)\n' "$deb" "$(du -h "$deb" | cut -f1)"
+}
+
+fetch_extensions
+fetch_gtk4
+fetch_firefox
+fetch_ulauncher
 
 # --- Résumé ----------------------------------------------------------------
 printf '\nPayload prêt :\n'

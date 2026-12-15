@@ -35,17 +35,21 @@ BASE="${TAHOE_BASE_URL:-https://github.com/${REPO}/releases/${CHANNEL}/download}
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 
-printf '\n  Tahoe Kit — téléchargement…\n'
-curl -fsSL "$BASE/tahoe-kit.tar.gz" -o "$TMP/tahoe-kit.tar.gz"
-curl -fsSL "$BASE/tahoe-kit.tar.gz.sha256" -o "$TMP/tahoe-kit.tar.gz.sha256"
+printf '\n  Tahoe Kit — téléchargement…\n' >&2
+curl -fsSL --retry 3 --retry-delay 1 --max-time 300 "$BASE/tahoe-kit.tar.gz" -o "$TMP/tahoe-kit.tar.gz"
+curl -fsSL --retry 3 --retry-delay 1 --max-time 60 "$BASE/tahoe-kit.tar.gz.sha256" -o "$TMP/tahoe-kit.tar.gz.sha256"
 
-printf '  Vérification SHA-256… '
+printf '  Vérification SHA-256… ' >&2
 (
   cd "$TMP"
   sha256sum -c tahoe-kit.tar.gz.sha256 >/dev/null
 )
-printf 'OK\n'
+printf 'OK\n' >&2
 
+# Mise à jour propre : on remplace le code du kit, pas les données utilisateur
+# (état, sauvegardes et cache vivent ailleurs).
+[[ -n "$DEST" && "$DEST" != "/" ]] || { printf 'Destination invalide : %s\n' "$DEST" >&2; exit 1; }
+rm -rf "${DEST:?}/bin" "${DEST:?}/lib" "${DEST:?}/payload" "${DEST:?}/scripts" "${DEST:?}/tests" "${DEST:?}/docs"
 mkdir -p "$DEST"
 tar -xzf "$TMP/tahoe-kit.tar.gz" -C "$DEST"
 

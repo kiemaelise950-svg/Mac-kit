@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # shellcheck shell=bash
-# shellcheck disable=SC2034  # EXT_DIR est consommé par les autres modules sourcés.
+# shellcheck disable=SC2034
 # Tahoe Kit — extensions GNOME Shell
 
 EXT_DIR="$HOME/.local/share/gnome-shell/extensions"
@@ -18,8 +18,25 @@ CONFLICT_EXTENSIONS=(
   dash-to-dock@micxgx.gmail.com
 )
 
+ext_verify_payload() {
+  local manifest="$PAYLOAD_DIR/extensions/manifest.tsv"
+  [[ -f "$manifest" ]] || return 0
+
+  local uuid version sha file got
+  while IFS=$'\t' read -r uuid version sha; do
+    [[ -n "$uuid" ]] || continue
+    file="$PAYLOAD_DIR/extensions/${uuid}-v${version}.zip"
+    [[ -f "$file" ]] || die "Extension manquante dans le payload : $(basename "$file")"
+    got="$(sha256sum "$file" | cut -d' ' -f1)"
+    [[ "$got" == "$sha" ]] || die "SHA-256 invalide pour $(basename "$file")"
+  done <"$manifest"
+}
+
 ext_install() {
   local zip
+
+  ext_verify_payload
+  backup_extensions_state
 
   if compgen -G "$PAYLOAD_DIR/extensions/*.zip" >/dev/null 2>&1; then
     for zip in "$PAYLOAD_DIR"/extensions/*.zip; do

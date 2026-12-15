@@ -23,11 +23,11 @@ payload/
 └── README.md
 ```
 
-Le kit privilégie toujours le payload ; il ne clone depuis Git que si un
-composant est absent.
-
-Ensuite :
+Le payload est reconstruit de façon autonome (aucune dépendance à `$HOME`) par
+le script ci-dessus, à partir des commits et versions épinglés dans
+`manifest.lock`. Ensuite :
 
 ```bash
 ./scripts/build-release.sh
+./tests/smoke.sh
 ```

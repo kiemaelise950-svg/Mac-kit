@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # shellcheck shell=bash
-# shellcheck disable=SC2034  # PF_* sont consommés par bin/tahoe et les autres modules.
+# shellcheck disable=SC2034
 # Tahoe Kit — vérifications système (préflight)
 
 PF_ERRORS=()
@@ -105,6 +105,7 @@ pf_check_gpu() {
   PF_SOFTWARE_GL=0
   if have_cmd glxinfo && glxinfo -B 2>/dev/null | grep -qi 'llvmpipe'; then
     PF_SOFTWARE_GL=1
+    PF_LIGHT_RECOMMENDED=1
   fi
 }
 

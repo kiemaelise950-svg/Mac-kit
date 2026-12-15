@@ -22,3 +22,26 @@ jobs:
           SHELLCHECK_OPTS: -x -e SC1090,SC1091
         with:
           scandir: .
+
+      - name: Test sauvegarde/restauration
+        run: ./tests/backup.sh
+
+  build:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Dépendances de build
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq sassc jq unzip libglib2.0-dev-bin
+
+      - name: Payload autonome
+        run: ./scripts/fetch-payload.sh
+
+      - name: Paquet de release
+        run: ./scripts/build-release.sh
+
+      - name: Smoke test
+        run: ./tests/smoke.sh

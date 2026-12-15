@@ -32,6 +32,10 @@ tar \
   sha256sum tahoe-kit.tar.gz > tahoe-kit.tar.gz.sha256
 )
 
+# Copie du bootstrap à côté du paquet : le smoke test et le serveur local
+# peuvent ainsi servir dist/ tel quel.
+cp -a i "$OUT/i"
+
 printf 'Paquet : %s/tahoe-kit.tar.gz (%s)\n' "$OUT" "$(du -h "$OUT/tahoe-kit.tar.gz" | cut -f1)"
 printf 'Somme  : %s\n\n' "$(cat "$OUT/tahoe-kit.tar.gz.sha256")"
 
@@ -41,7 +45,7 @@ Publication :
   gh release create v$VERSION \\
     "$OUT/tahoe-kit.tar.gz" \\
     "$OUT/tahoe-kit.tar.gz.sha256" \\
-    i \\
+    "$OUT/i" \\
     --title "Tahoe Kit $VERSION" \\
     --notes "Voir CHANGELOG.md"
 

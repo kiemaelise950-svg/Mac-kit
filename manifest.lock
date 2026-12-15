@@ -1,25 +1,41 @@
 # Tahoe Kit — versions épinglées
-# Fichier sourcé par bin/tahoe. Ne pas mettre de commandes ici.
+# Fichier sourcé par bin/tahoe et scripts/fetch-payload.sh.
+# Ne pas mettre de commandes ici.
 
-MANIFEST_FORMAT=1
+MANIFEST_FORMAT=2
 
 # --- Thèmes (GPL-3) -------------------------------------------------------
 REPO_MACTAHOE_GTK=https://github.com/vinceliuice/MacTahoe-gtk-theme.git
-REF_MACTAHOE_GTK=1e45e19
+REF_MACTAHOE_GTK=1e45e19f510edb8cde18fa84d6cd5319f60b086b
 
 REPO_MACTAHOE_ICONS=https://github.com/vinceliuice/MacTahoe-icon-theme.git
-REF_MACTAHOE_ICONS=839848b9
+REF_MACTAHOE_ICONS=839848b9a8a38a92a6936e30c4abe35cc6f2546d
 
 # --- Thème ULauncher ------------------------------------------------------
 REPO_ULAUNCHER_LG=https://github.com/kayozxo/ulauncher-liquid-glass.git
-REF_ULAUNCHER_LG=e8fc1ef
+REF_ULAUNCHER_LG=e8fc1ef2aa137d177202a0c26d23ed2ef82db8d4
 
 # --- Police ---------------------------------------------------------------
 INTER_VERSION=4.1
 INTER_URL="https://github.com/rsms/inter/releases/download/v${INTER_VERSION}/Inter-${INTER_VERSION}.zip"
 
-# --- Extensions (installées depuis payload/extensions/*.zip) --------------
-# Les versions exactes sont aussi portées par le nom des zips vendorisés.
+# --- ULauncher (.deb) -----------------------------------------------------
+ULAUNCHER_DEB_URL="https://github.com/Ulauncher/Ulauncher/releases/download/5.16.3/ulauncher_5.16.3_all.deb"
+ULAUNCHER_DEB_SHA256=f56f16e3e435d043d562c8fa5cd8bc9d5210bedcd5b01271d546c77e4465a143
+
+# --- Extensions GNOME -----------------------------------------------------
+# Format : uuid|version|version_tag EGO|sha256 du zip
+# Le version_tag permet de télécharger une version précise (et non « la
+# dernière compatible ») ; le SHA-256 garantit que le contenu n'a pas bougé.
+EXTENSION_SPECS=(
+  "user-theme@gnome-shell-extensions.gcampax.github.com|79|75092|d002bcd7d5bf780b1b943fa3617d4bc067a2174be576ec5438fcb76467390c05"
+  "blur-my-shell@aunetx|78|78246|065d53b27dff3bbdd867deeab0316c030da7702c8c313c2a734d0eb05cf4f4a7"
+  "dash2dock-lite@icedman.github.com|92|71180|14db6849ba6edcb63f25032007e182d2b7d842568e9c1386587d7a08c6c53abe"
+  "compiz-alike-magic-lamp-effect@hermes83.github.com|25|76122|a3a445a0f0329b581fec6edd2c33f143eec9b267cbb9b028bb6d7bff990cc420"
+  "quick-settings-tweaks@qwreey|30|64216|ebee3b797943f5bfdb9fa9dc8760fed5a103fa7fa99d1c8f024346639d3e9b95"
+)
+
+# Conservé pour les scripts qui ne lisent qu'une version.
 EXT_USER_THEME_VERSION=79
 EXT_BLUR_MY_SHELL_VERSION=78
 EXT_DASH2DOCK_VERSION=92

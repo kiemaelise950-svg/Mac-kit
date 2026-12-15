@@ -5,6 +5,8 @@ avec retour à Ubuntu d'origine tout aussi simple.
 
 > Projet non officiel, sans affiliation avec Apple. Les thèmes utilisés sont
 > sous licence GPL-3 ; les fonds d'écran Apple ne sont jamais redistribués.
+>
+> English README: [README.en.md](README.en.md)
 
 ## Installation
 
@@ -61,6 +63,10 @@ gsettings set org.gnome.desktop.interface text-scaling-factor 1.0
 5) Quitter
 ```
 
+Si une installation a été interrompue, une entrée **Reprendre l'installation**
+apparaît automatiquement à la place correspondant à la phase en échec. La
+commande `tahoe resume` fait la même chose.
+
 Chaque question a une valeur par défaut : **Entrée** suffit.
 
 ## Prérequis
@@ -75,12 +81,21 @@ Le script refuse de tourner en root et refuse les versions non supportées
 
 ## Sécurité et réversibilité
 
-- `--dry-run` : affiche tout sans rien modifier.
+- `--dry-run` : affiche tout sans rien modifier, y compris l'état persistant.
 - Chaque phase est idempotente : relancer ne casse rien.
+- Avant de toucher aux réglages, le kit sauvegarde **uniquement les clés et
+  fichiers qu'il modifie** dans `~/.local/share/tahoe-kit/backup/`.
 - Le GDM d'origine est sauvegardé avant toute modification.
-- `tahoe uninstall` restaure GDM, GTK4 et le profil Ubuntu, puis désactive
-  uniquement les extensions du kit.
+- `tahoe uninstall` restaure ce profil exact (thème, fond, raccourcis,
+  Firefox, ULauncher) puis désactive les extensions du kit. Les installations
+  antérieures sans sauvegarde reviennent au profil Ubuntu par défaut.
+- Le mode (`normal`/`leger`) et les options sont conservés ; `tahoe repair` les
+  respecte.
 - Journal complet dans `~/.local/state/tahoe-kit/`.
+
+Le timestamp `sudo` expire après 15 minutes : le kit le rafraîchit avant chaque
+opération privilégiée. Sur une machine lente, une seconde demande peut donc
+apparaître pendant la compilation du thème ou avant le GDM.
 
 ## Options
 
@@ -145,16 +160,27 @@ intermédiaire) et un fichier `tahoe-kit.tar.gz.sha256`.
 # 1. Renseigner ton dépôt (remplace le placeholder)
 ./scripts/set-repo.sh moncompte/tahoe-kit
 
-# 2. Vendoriser les composants (extensions, GTK4, Firefox, ULauncher)
+# 2. Construire et tester localement (optionnel mais recommandé)
 ./scripts/fetch-payload.sh
-
-# 3. Construire le paquet + sa somme
 ./scripts/build-release.sh
+./tests/smoke.sh
 
-# 4. Publier la release (la commande exacte est affichée à l'étape 3)
-gh release create v0.1.0 dist/tahoe-kit.tar.gz \
-  dist/tahoe-kit.tar.gz.sha256 i \
-  --title "Tahoe Kit 0.1.0" --notes "Voir CHANGELOG.md"
+# 3. Pousser un tag : la CI construit, teste et publie la release
+git tag v0.2.0
+git push origin v0.2.0
+```
+
+Le workflow `.github/workflows/release.yml` refuse de publier si le placeholder
+`kiemaelise950-svg/Mac-kit` est encore présent, si le tag ne correspond pas à `VERSION`,
+ou si le smoke test échoue. Il publie `i`, `tahoe-kit.tar.gz` et
+`tahoe-kit.tar.gz.sha256`, puis retélécharge la release publique pour la tester.
+
+Publication manuelle (secours) :
+
+```bash
+gh release create v0.2.0 dist/tahoe-kit.tar.gz \
+  dist/tahoe-kit.tar.gz.sha256 dist/i \
+  --title "Tahoe Kit 0.2.0" --notes-file CHANGELOG.md
 ```
 
 Puis dans **Settings → Pages**, choisir la branche `main` et le dossier
@@ -173,8 +199,10 @@ TAHOE_BASE_URL=http://127.0.0.1:8765 TAHOE_HOME=/tmp/tahoe-test bash ./i --versi
 ## Tests
 
 - `bash -n` + `shellcheck` automatiquement en CI (`.github/workflows/ci.yml`).
+- `./tests/smoke.sh` : teste la vraie chaîne `i` → tarball → SHA-256 →
+  extraction → `--version`, puis les zips du payload.
 - `./bin/tahoe verify` sur une machine déjà thémée.
-- `./bin/tahoe --dry-run --yes install` pour valider les 9 phases.
+- `./bin/tahoe --dry-run --yes install` pour valider les 9 phases sans écrire.
 - Test réel dans une VM Ubuntu 26.04 vierge avant chaque release.
 
 ## Licence
