@@ -2,6 +2,15 @@
 
 Toutes les versions notables de Tahoe Kit.
 
+## [0.2.1] — 2026-12-16
+
+### Corrigé
+
+- Mode minimal : le thème MacTahoe n'est plus déclaré absent alors qu'il est
+  installé sous le nom `MacTahoe-Dark-blue`. Un alias `MacTahoe-Dark` est créé
+  vers la variante réellement compilée, ce qui débloque les phases suivantes
+  (icônes, extensions, réglages, fond d'écran, GDM).
+
 ## [0.2.0] — 2026-12-15
 
 Version « reliable » : la ligne unique peut être construite et testée de bout en

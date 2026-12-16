@@ -43,7 +43,21 @@ theme_install() {
   fi
 
   if (( ! DRY_RUN )) && [[ ! -d "$THEMES_DIR/MacTahoe-Dark" ]]; then
-    die "Thème MacTahoe-Dark absent après installation."
+    # Le mode minimal ne compile que la variante bleue (MacTahoe-Dark-blue).
+    # Les réglages et verify.sh attendent « MacTahoe-Dark » : on crée l'alias
+    # vers la variante réellement installée.
+    local candidate="" dir
+    for dir in "$THEMES_DIR"/MacTahoe-Dark-*; do
+      [[ -d "$dir" ]] || continue
+      candidate="$(basename "$dir")"
+      break
+    done
+    if [[ -n "$candidate" ]]; then
+      ln -sfn "$candidate" "$THEMES_DIR/MacTahoe-Dark"
+      info "Variante $candidate installée : alias MacTahoe-Dark créé."
+    else
+      die "Thème MacTahoe-Dark absent après installation."
+    fi
   fi
 
   ok "Thème MacTahoe installé dans $THEMES_DIR."
