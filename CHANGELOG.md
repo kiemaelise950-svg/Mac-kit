@@ -2,6 +2,36 @@
 
 Toutes les versions notables de Tahoe Kit.
 
+## [0.2.2] — 2026-12-16
+
+Version « expérience » : moins de blocages, un menu persistant et un fond
+d'écran fourni.
+
+### Ajouté
+
+- Snapshot Timeshift conditionnel : proposé uniquement si Timeshift est
+  installé et configuré. S'il est absent, le kit propose de l'installer ; un
+  échec ramène au menu sans quitter. Un snapshot impossible n'interrompt pas
+  l'installation.
+- Récapitulatif disque « requis ≈ X Go · disponible Y Go », mesuré sur `/`,
+  `$HOME` et `/tmp`. Si l'espace semble insuffisant, l'utilisateur peut
+  continuer après confirmation.
+
+### Modifié
+
+- Le menu reste ouvert après chaque action ; seul **Quitter** ferme le kit.
+  Les actions tournent dans un sous-shell, donc une annulation ou un échec
+  revient au menu.
+- Le fond d'écran n'est plus généré avec ImageMagick : une photo Tahoe 4K
+  fournie avec le kit est copiée et appliquée (bureau clair, sombre et écran
+  de verrouillage). `imagemagick` quitte les dépendances.
+- Le mode léger est annoncé « sous 6 Go de RAM », en accord avec le seuil réel.
+
+### Corrigé
+
+- Choisir « Toutes » les variantes de thème ne termine plus le script avec
+  « phase : terminé » : `choose_options` renvoie explicitement 0.
+
 ## [0.2.1] — 2026-12-16
 
 ### Corrigé

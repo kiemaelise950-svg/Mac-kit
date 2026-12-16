@@ -10,6 +10,7 @@ PF_OS_VER=""
 PF_OS_NAME=""
 PF_GNOME_VER=""
 PF_SESSION=""
+PF_DISK_MB=0
 PF_DISK_GB=0
 PF_RAM_MB=0
 PF_RAM_GB=0
@@ -77,13 +78,47 @@ pf_check_gnome() {
   fi
 }
 
+# Espace libre (en Mo) sur le système de fichiers qui porte $1.
+pf_free_mb() {
+  local path="$1" kb
+  kb="$(df -Pk "$path" 2>/dev/null | awk 'NR == 2 { print $4 }')"
+  [[ "$kb" =~ ^[0-9]+$ ]] || kb=0
+  printf '%s\n' "$((kb / 1024))"
+}
+
+# La mesure porte sur les systèmes de fichiers réellement utilisés : apt écrit
+# dans /, le kit dans $HOME et la compilation peut passer par /tmp. On retient
+# le plus petit espace libre.
 pf_check_disk() {
-  PF_DISK_GB="$(df -Pk "$HOME" | awk 'NR == 2 { print int($4 / 1024 / 1024) }')"
-  if (( PF_DISK_GB < 10 )); then
-    PF_ERRORS+=("Espace disque insuffisant : ${PF_DISK_GB} Go libres (10 Go requis).")
-  elif (( PF_DISK_GB < 25 )); then
-    PF_WARNINGS+=("Seulement ${PF_DISK_GB} Go libres : pas de snapshot Timeshift automatique.")
+  local path mb min=""
+  for path in / "$HOME" /tmp; do
+    [[ -d "$path" ]] || continue
+    mb="$(pf_free_mb "$path")"
+    if [[ -z "$min" ]] || (( mb < min )); then
+      min="$mb"
+    fi
+  done
+  PF_DISK_MB="${min:-0}"
+  PF_DISK_GB="$((PF_DISK_MB / 1024))"
+}
+
+# Estimation volontairement large : paquets, thème, icônes, clones et marge.
+pf_disk_required_gb() {
+  if (( ${MINIMAL:-0} )); then
+    printf '3\n'
+  else
+    printf '5\n'
   fi
+}
+
+pf_disk_available_gb() {
+  awk -v mb="${PF_DISK_MB:-0}" 'BEGIN { printf "%.1f", mb / 1024 }'
+}
+
+pf_disk_enough() {
+  local required
+  required="$(pf_disk_required_gb)"
+  (( ${PF_DISK_MB:-0} >= required * 1024 ))
 }
 
 pf_check_ram() {
@@ -139,7 +174,7 @@ pf_print() {
   ui_kv "Distribution" "${PF_OS_NAME:-inconnue}"
   ui_kv "GNOME Shell" "${PF_GNOME_VER:-inconnu}"
   ui_kv "Session" "${PF_SESSION:-inconnue}"
-  ui_kv "Disque libre" "${PF_DISK_GB:-?} Go"
+  ui_kv "Disque libre" "$(pf_disk_available_gb) Go"
   ui_kv "Mémoire" "${PF_RAM_GB:-?} Go"
   ui_kv "GPU" "${PF_GPU:-inconnu}"
   if (( PF_NET )); then

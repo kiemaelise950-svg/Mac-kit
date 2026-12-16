@@ -13,7 +13,6 @@ KIT_APT_PKGS=(
   sassc
   libglib2.0-dev-bin
   libxml2-utils
-  imagemagick
 )
 
 deps_install() {

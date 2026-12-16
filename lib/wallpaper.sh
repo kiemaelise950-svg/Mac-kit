@@ -1,35 +1,26 @@
 #!/usr/bin/env bash
 # shellcheck shell=bash
-# Tahoe Kit — fond d'écran généré localement (aucun asset Apple redistribué)
+# Tahoe Kit — fond d'écran fourni avec le kit (aucune génération à l'installation)
 
 WALLPAPER_DIR="$HOME/.local/share/backgrounds/tahoe"
+WALLPAPER_FILE="$WALLPAPER_DIR/tahoe.jpg"
+WALLPAPER_SRC="${ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}/assets/wallpaper/tahoe.jpg"
 
-wallpaper_generate() {
-  need_cmd magick
-  run mkdir -p "$WALLPAPER_DIR"
+wallpaper_install() {
+  [[ -f "$WALLPAPER_SRC" ]] || die "Fond d'écran fourni introuvable : $WALLPAPER_SRC"
 
   if (( DRY_RUN )); then
-    printf '%s\n' "${C_DIM}[dry-run]${C_RESET} génération des fonds Tahoe (jour/nuit)"
+    printf '%s\n' "${C_DIM}[dry-run]${C_RESET} copie de $WALLPAPER_SRC vers $WALLPAPER_FILE"
     return 0
   fi
 
-  info "Génération du fond d'écran…"
+  info "Installation du fond d'écran…"
+  mkdir -p "$WALLPAPER_DIR"
+  cp -f "$WALLPAPER_SRC" "$WALLPAPER_FILE"
 
-  # Dégradé bleu inspiré de Tahoe, avec une lueur douce en haut.
-  magick -size 3840x2160 gradient:'#62B5FF-#0E52C0' \
-    \( -size 3840x2160 radial-gradient:'#FFFFFF55-#FFFFFF00' -gravity north -geometry +0+120 \) \
-    -compose over -composite -quality 92 \
-    "$WALLPAPER_DIR/tahoe-day.jpg"
+  gset org.gnome.desktop.background picture-uri "file://$WALLPAPER_FILE"
+  gset org.gnome.desktop.background picture-uri-dark "file://$WALLPAPER_FILE"
+  gset org.gnome.desktop.screensaver picture-uri "file://$WALLPAPER_FILE"
 
-  # Variante nuit : indigo profond.
-  magick -size 3840x2160 gradient:'#1B2452-#04060F' \
-    \( -size 3840x2160 plasma:'#3A2A78-#05060F' -blur 0x160 \) \
-    -compose blend -define compose:args=40 -composite -quality 92 \
-    "$WALLPAPER_DIR/tahoe-night.jpg"
-
-  gset org.gnome.desktop.background picture-uri "file://$WALLPAPER_DIR/tahoe-day.jpg"
-  gset org.gnome.desktop.background picture-uri-dark "file://$WALLPAPER_DIR/tahoe-night.jpg"
-  gset org.gnome.desktop.screensaver picture-uri "file://$WALLPAPER_DIR/tahoe-night.jpg"
-
-  ok "Fonds Tahoe générés dans $WALLPAPER_DIR."
+  ok "Fond d'écran installé dans $WALLPAPER_DIR."
 }

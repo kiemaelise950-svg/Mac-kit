@@ -1696,7 +1696,7 @@
           <p class="eyebrow">Installation</p>
           <h2 id="install-title">Trois étapes, neuf phases idempotentes.</h2>
           <p>
-            Prérequis : Ubuntu 26.04 LTS, GNOME 50, session Wayland et 10 Go disponibles. <code>sudo</code> est rafraîchi proprement uniquement pour les paquets et le GDM.
+            Prérequis : Ubuntu 26.04 LTS, GNOME 50, session Wayland et environ 3 Go (minimal) à 5 Go (complet) disponibles. Le kit mesure <code>/</code>, <code>$HOME</code> et <code>/tmp</code>, affiche « requis ≈ X Go · disponible Y Go » et demande confirmation si l'espace semble juste. <code>sudo</code> est rafraîchi proprement uniquement pour les paquets, Timeshift et le GDM.
           </p>
         </header>
 
@@ -1791,13 +1791,13 @@
           <details>
             <summary>Pourquoi sudo est-il demandé ?</summary>
             <p>
-              Uniquement pour installer les paquets système requis (<code>sassc</code>, <code>imagemagick</code>, <code>jq</code>, etc.), installer le paquet ULauncher et appliquer le thème GDM après sauvegarde de <code>yaru.gresource</code>. Le script refuse de tourner en root.
+              Uniquement pour installer les paquets système requis (<code>sassc</code>, <code>jq</code>, etc.), installer Timeshift et ULauncher si demandé, et appliquer le thème GDM après sauvegarde de <code>yaru.gresource</code>. Le script refuse de tourner en root.
             </p>
           </details>
           <details>
             <summary>Ce projet est-il affilié à Apple ?</summary>
             <p>
-              Non. Tahoe Kit est un installateur open source sous licence GPL-3.0, sans affiliation avec Apple. Les thèmes tiers sont crédités dans <code>NOTICE</code> et les fonds d'écran par défaut sont générés localement via ImageMagick.
+              Non. Tahoe Kit est un installateur open source sous licence GPL-3.0, sans affiliation avec Apple. Les thèmes tiers sont crédités dans <code>NOTICE</code> et le fond d'écran fourni avec le kit est une photo du lac Tahoe, jamais extraite de macOS.
             </p>
           </details>
         </div>
@@ -1821,7 +1821,7 @@
             </a>
             <p>Le bureau macOS Tahoe sur Ubuntu 26.04, en une ligne et réversible.</p>
             <small>
-              Projet non officiel, sans affiliation avec Apple. Thèmes sous licence GPL-3 crédités dans NOTICE. Fonds d'écran générés localement, jamais redistribués depuis macOS.
+              Projet non officiel, sans affiliation avec Apple. Thèmes sous licence GPL-3 crédités dans NOTICE. Photo Tahoe fournie avec le kit, jamais extraite de macOS.
             </small>
           </div>
           <div>
@@ -1833,7 +1833,7 @@
               <a href="https://github.com/kiemaelise950-svg/Mac-kit/blob/main/LICENSE" rel="noopener">GPL-3</a>
               <a href="https://github.com/kiemaelise950-svg/Mac-kit/issues" rel="noopener">Signaler un problème</a>
             </nav>
-            <small>Version 0.2.0 · Ubuntu 26.04 · GNOME 50 · Wayland</small>
+            <small>Version 0.2.2 · Ubuntu 26.04 · GNOME 50 · Wayland</small>
           </div>
         </div>
       </div>

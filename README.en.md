@@ -31,7 +31,7 @@ it, and opens a numbered menu. No commands to memorise.
 | Browser | Safari-like Firefox theme |
 | Font | Inter installed, UI in Ubuntu Sans 11 (scale 1.22) |
 | Login screen | Tahoe GDM |
-| Wallpaper | locally generated Tahoe blue gradient (no Apple asset) |
+| Wallpaper | Tahoe photo shipped with the kit (no Apple asset) |
 
 ## Menu
 
@@ -46,12 +46,25 @@ it, and opens a numbered menu. No commands to memorise.
 If an installation was interrupted, a **Resume installation** entry appears
 automatically. `tahoe resume` does the same.
 
+After an action (install, verify, repair, uninstall) the kit returns to the
+menu. Only **Quit** closes it; `tahoe install`, `tahoe verify`, etc. still return
+an exit code for scripts.
+
 ## Requirements
 
 - Ubuntu **26.04** (LTS), GNOME Shell **50**, Wayland
-- 10 GB free minimum (25 GB for a Timeshift snapshot)
+- ≈ **3 GB** free in minimal mode, ≈ **5 GB** in full mode (estimate)
 - Network access for components not bundled in the payload
-- `sudo` for packages and GDM
+- `sudo` for packages, Timeshift and GDM
+
+The kit measures free space on `/`, `$HOME` and `/tmp`, shows
+“required ≈ X GB · available Y GB” and asks for confirmation when space looks
+tight. Nothing is blocked outright.
+
+If **Timeshift** is installed and configured, the kit offers a snapshot before
+installing. If it is missing, it offers to install it; a failure returns to the
+menu. Without Timeshift (or without a configured destination), the install
+continues without a snapshot.
 
 ## Safety and reversibility
 
@@ -75,7 +88,7 @@ theme build or before GDM.
 ```
 --dry-run      Print without executing
 --yes, -y      Defaults, no questions
---leger        Light mode (4 GB RAM)
+--leger        Light mode (limited RAM)
 --minimal      Compile a single theme variant
 --no-gdm       Do not touch the login screen
 --ignore-os    Force on an unsupported version
@@ -104,8 +117,8 @@ Build and test the real release chain:
 
 ```bash
 ./scripts/set-repo.sh your-account/tahoe-kit
-git tag v0.2.0
-git push origin v0.2.0
+git tag v0.2.2
+git push origin v0.2.2
 ```
 
 The `release.yml` workflow builds the payload, runs the smoke test, publishes

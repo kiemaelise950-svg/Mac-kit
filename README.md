@@ -42,7 +42,7 @@ menu numéroté. Aucune commande à retenir.
 | Navigateur | Thème Firefox façon Safari |
 | Police | Inter installée, interface en Ubuntu Sans 11 (échelle 1.22) |
 | Écran de connexion | GDM Tahoe |
-| Fond | dégradé bleu Tahoe généré localement (aucun asset Apple) |
+| Fond | photo Tahoe fournie avec le kit (aucun fond Apple) |
 
 ### Profil appliqué par défaut
 
@@ -53,7 +53,7 @@ menu numéroté. Aucune commande à retenir.
   pourcentage de batterie affiché.
 - Boutons de fenêtre à gauche, double-clic sur le titre pour agrandir.
 - ULauncher sur **Super+Espace** via un raccourci personnalisé.
-- Fond d'écran bleu dégradé le jour, indigo la nuit.
+- Fond d'écran photo Tahoe, appliqué aussi à l'écran de verrouillage.
 
 L'échelle 1.22 correspond au profil de référence. Si tu préfères une taille
 standard, lance simplement :
@@ -78,12 +78,26 @@ commande `tahoe resume` fait la même chose.
 
 Chaque question a une valeur par défaut : **Entrée** suffit.
 
+Après une action (installation, vérification, réparation, désinstallation), le
+kit revient au menu. Seul **Quitter** ferme le programme ; les commandes
+`tahoe install`, `tahoe verify`, etc. conservent leur code de retour pour les
+scripts.
+
 ## Prérequis
 
 - Ubuntu **26.04** (LTS), GNOME Shell **50**, Wayland
-- 10 Go libres minimum (25 Go pour un snapshot Timeshift)
+- ≈ **3 Go** libres en mode minimal, ≈ **5 Go** en mode complet (estimation)
 - Accès réseau pour les composants absents du payload
-- `sudo` pour les paquets et le GDM (demandé une seule fois)
+- `sudo` pour les paquets, Timeshift et le GDM (demandé une seule fois)
+
+Le kit mesure l'espace disponible sur `/`, `$HOME` et `/tmp`, affiche
+« requis ≈ X Go · disponible Y Go » puis demande confirmation si l'espace
+semble juste. Rien n'est bloqué d'office.
+
+Si **Timeshift** est installé et configuré, le kit propose un snapshot avant
+l'installation. S'il est absent, il propose de l'installer ; un échec ramène au
+menu. Sans Timeshift (ou sans destination configurée), l'installation continue
+sans snapshot.
 
 Le script refuse de tourner en root et refuse les versions non supportées
 (`--ignore-os` pour forcer, à tes risques).
@@ -111,7 +125,7 @@ apparaître pendant la compilation du thème ou avant le GDM.
 ```
 --dry-run      Afficher sans exécuter
 --yes, -y      Valeurs par défaut, sans questions
---leger        Mode léger (4 Go de RAM)
+--leger        Mode léger (RAM limitée)
 --minimal      Une seule variante de thème (plus rapide)
 --no-gdm       Ne pas toucher à l'écran de connexion
 --ignore-os    Forcer sur une version non supportée
@@ -175,8 +189,8 @@ intermédiaire) et un fichier `tahoe-kit.tar.gz.sha256`.
 ./tests/smoke.sh
 
 # 3. Pousser un tag : la CI construit, teste et publie la release
-git tag v0.2.0
-git push origin v0.2.0
+git tag v0.2.2
+git push origin v0.2.2
 ```
 
 Le workflow `.github/workflows/release.yml` refuse de publier si le placeholder
@@ -187,9 +201,9 @@ ou si le smoke test échoue. Il publie `i`, `tahoe-kit.tar.gz` et
 Publication manuelle (secours) :
 
 ```bash
-gh release create v0.2.0 dist/tahoe-kit.tar.gz \
+gh release create v0.2.2 dist/tahoe-kit.tar.gz \
   dist/tahoe-kit.tar.gz.sha256 dist/i \
-  --title "Tahoe Kit 0.2.0" --notes-file CHANGELOG.md
+  --title "Tahoe Kit 0.2.2" --notes-file CHANGELOG.md
 ```
 
 Puis dans **Settings → Pages**, choisir la branche `main` et le dossier

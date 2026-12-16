@@ -25,6 +25,8 @@ WITH_ULAUNCHER=1
 WITH_FIREFOX=1
 ACTION=""
 RESUME_INDEX=0
+MENU_ACTIVE=0
+ACTION_RUNNING=0
 PHASES=(preflight deps theme icons extensions settings wallpaper gdm verify)
 
 if [[ -t 1 ]]; then export TAHOE_COLOR=1; else export TAHOE_COLOR=0; fi
@@ -40,6 +42,8 @@ source "$ROOT/lib/backup.sh"
 source "$ROOT/lib/ui.sh"
 # shellcheck source=../lib/preflight.sh
 source "$ROOT/lib/preflight.sh"
+# shellcheck source=../lib/snapshot.sh
+source "$ROOT/lib/snapshot.sh"
 # shellcheck source=../lib/deps.sh
 source "$ROOT/lib/deps.sh"
 # shellcheck source=../lib/theme.sh
@@ -64,6 +68,13 @@ source "$ROOT/manifest.lock"
 
 on_error() {
   local rc=$?
+  # Une action du menu a déjà signalé son erreur dans son sous-shell : on
+  # annule la sortie du shell pour réafficher le menu.
+  if (( MENU_ACTIVE )) && (( ACTION_RUNNING )); then
+    set +e
+    return 0
+  fi
+
   local phase
   phase="$(state_get phase 2>/dev/null || true)"
   [[ -n "$phase" ]] || phase="inconnue"
@@ -133,7 +144,7 @@ Actions :
 Options :
   --dry-run      Afficher les actions sans les exécuter
   --yes, -y      Ne pas poser de questions (valeurs par défaut)
-  --leger        Mode léger (4 Go de RAM)
+  --leger        Mode léger (RAM limitée)
   --minimal      Compiler une seule variante de thème
   --no-gdm       Ne pas toucher à l'écran de connexion
   --ignore-os    Forcer sur une version non supportée
@@ -173,7 +184,7 @@ choose_mode() {
   local choice
   choice="$(ask_choice "Mode d'affichage" 1 \
     "Complet — flou, animations, tous les effets" \
-    "Léger — recommandé pour 4 Go de RAM")"
+    "Léger — recommandé sous 6 Go de RAM")"
   [[ "$choice" == "2" ]] && MODE="leger"
 
   if (( PF_LIGHT_RECOMMENDED )) && [[ "$MODE" != "leger" ]]; then
@@ -199,9 +210,35 @@ choose_options() {
     "Minimal — 1 variante (rapide)" \
     "Toutes — 54 variantes")"
   [[ "$choice" == "1" ]] && MINIMAL=1
+  return 0
+}
+
+disk_check() {
+  local required available
+  required="$(pf_disk_required_gb)"
+  available="$(pf_disk_available_gb)"
+
+  if pf_disk_enough; then
+    return 0
+  fi
+
+  warn "Espace disque estimé insuffisant : requis ≈ ${required} Go, disponible ${available} Go."
+  if (( ASSUME_YES )); then
+    warn "Mode --yes : poursuite malgré l'espace limité."
+    return 0
+  fi
+  if ask_yesno "Continuer quand même ?" n; then
+    warn "Poursuite avec un espace disque limité."
+    return 0
+  fi
+  return 1
 }
 
 recap() {
+  local required available
+  required="$(pf_disk_required_gb)"
+  available="$(pf_disk_available_gb)"
+
   ui_header "Récapitulatif"
   ui_kv "Mode" "$MODE"
   if (( MINIMAL )); then
@@ -209,6 +246,7 @@ recap() {
   else
     ui_kv "Variantes" "toutes"
   fi
+  ui_kv "Espace disque" "requis ≈ ${required} Go · disponible ${available} Go"
   if (( WITH_ULAUNCHER )); then ui_kv "ULauncher" "oui"; else ui_kv "ULauncher" "non"; fi
   if (( WITH_FIREFOX )); then ui_kv "Firefox" "oui"; else ui_kv "Firefox" "non"; fi
   if (( WITH_GDM )); then ui_kv "GDM" "oui"; else ui_kv "GDM" "non"; fi
@@ -273,13 +311,13 @@ run_install() {
       wallpaper)
         ui_step "$n/$total" "Fond d'écran"
         state_set phase "wallpaper"
-        wallpaper_generate
+        wallpaper_install
         ;;
       gdm)
         ui_step "$n/$total" "Écran de connexion (GDM)"
         state_set phase "gdm"
         if (( WITH_GDM )); then
-          gdm_apply "$WALLPAPER_DIR/tahoe-day.jpg"
+          gdm_apply "$WALLPAPER_FILE"
         else
           info "GDM ignoré."
         fi
@@ -322,6 +360,14 @@ cmd_install() {
     choose_mode
     choose_options
     recap
+  fi
+
+  if ! disk_check; then
+    info "Installation annulée : libère de l'espace puis relance."
+    exit 0
+  fi
+
+  if (( ! ASSUME_YES )); then
     if ! ask_yesno "Lancer l'installation ?" o; then
       info "Annulé."
       exit 0
@@ -333,6 +379,11 @@ cmd_install() {
     if (( ! DRY_RUN )); then
       sudo_refresh
     fi
+  fi
+
+  if ! snapshot_prepare; then
+    err "Timeshift n'a pas pu être installé : installation interrompue."
+    exit 1
   fi
 
   persist_state
@@ -374,7 +425,7 @@ cmd_repair() {
     ulauncher_shortcut
   fi
   if (( WITH_GDM )); then
-    gdm_apply "$WALLPAPER_DIR/tahoe-day.jpg"
+    gdm_apply "$WALLPAPER_FILE"
   fi
   backup_deactivate
   verify_run || true
@@ -387,46 +438,84 @@ cmd_uninstall() {
   uninstall_run
 }
 
-main_menu() {
-  pf_run >/dev/null 2>&1 || true
-  ui_header "Tahoe Kit $VERSION" "$(pf_summary)"
+menu_pause() {
+  # Sans terminal (entrée pipée, test), on ne bloque pas sur une lecture.
+  [[ -t 0 ]] || return 0
+  printf '\n%sAppuie sur Entrée pour revenir au menu…%s' "$C_DIM" "$C_RESET" >&2
+  read -r _ || true
+  printf '\n' >&2
+}
 
-  local -a opts=(
-    "Installer Tahoe complet (recommandé)"
-    "Installer Tahoe sans le GDM"
-    "Vérifier / réparer l'installation"
-    "Revenir à Ubuntu d'origine"
-  )
-  local resume_idx=0
-  if install_incomplete; then
-    opts+=("Reprendre l'installation interrompue (phase : $(state_get phase))")
-    resume_idx=${#opts[@]}
+# Exécute une action dans un sous-shell, avec set -e actif à l'intérieur.
+# Un échec y est signalé puis ramène au menu (on_error annule la sortie).
+menu_action() {
+  ACTION_RUNNING=1
+  ( MENU_ACTIVE=0; "$@" )
+  ACTION_RUNNING=0
+  set -e
+}
+
+menu_check_repair() {
+  verify_run || true
+  if ask_yesno "Réparer maintenant ?" n; then
+    cmd_repair
   fi
-  opts+=("Quitter")
-  local quit_idx=${#opts[@]}
+}
 
-  local choice
-  choice="$(ask_choice "Que veux-tu faire ?" 1 "${opts[@]}")"
+main_menu() {
+  # pf_run fait un test réseau : une seule fois. Ensuite seul le disque bouge.
+  pf_run >/dev/null 2>&1 || true
 
-  case "$choice" in
-    1)
-      WITH_GDM=1
-      cmd_install
-      ;;
-    2)
-      WITH_GDM=0
-      cmd_install
-      ;;
-    3)
-      verify_run || true
-      if ask_yesno "Réparer maintenant ?" n; then
-        cmd_repair
-      fi
-      ;;
-    4) cmd_uninstall ;;
-    "$quit_idx") exit 0 ;;
-    "$resume_idx") cmd_resume ;;
-  esac
+  MENU_ACTIVE=1
+  local -a opts
+  local choice resume_idx quit_idx
+  while true; do
+    pf_check_disk
+    ui_header "Tahoe Kit $VERSION" "$(pf_summary)"
+
+    opts=(
+      "Installer Tahoe complet (recommandé)"
+      "Installer Tahoe sans le GDM"
+      "Vérifier / réparer l'installation"
+      "Revenir à Ubuntu d'origine"
+    )
+    resume_idx=0
+    if install_incomplete; then
+      opts+=("Reprendre l'installation interrompue (phase : $(state_get phase))")
+      resume_idx=${#opts[@]}
+    fi
+    opts+=("Quitter")
+    quit_idx=${#opts[@]}
+
+    choice="$(ask_choice "Que veux-tu faire ?" 1 "${opts[@]}")"
+
+    # Chaque action tourne dans un sous-shell : ses sorties contrôlées (die,
+    # annulation, échec) ramènent au menu au lieu de fermer le kit.
+    case "$choice" in
+      1)
+        WITH_GDM=1
+        menu_action cmd_install
+        ;;
+      2)
+        WITH_GDM=0
+        menu_action cmd_install
+        ;;
+      3)
+        menu_action menu_check_repair
+        ;;
+      4)
+        menu_action cmd_uninstall
+        ;;
+      "$quit_idx")
+        exit 0
+        ;;
+      "$resume_idx")
+        menu_action cmd_resume
+        ;;
+    esac
+
+    menu_pause
+  done
 }
 
 main() {

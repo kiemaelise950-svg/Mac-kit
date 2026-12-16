@@ -4,7 +4,7 @@
 #
 # Usage :
 #   ./tests/smoke.sh                         # sert dist/ en local
-#   ./tests/smoke.sh https://…/releases/download/v0.2.0
+#   ./tests/smoke.sh https://…/releases/download/v0.2.2
 #   TAHOE_BASE_URL=… ./tests/smoke.sh
 set -Eeuo pipefail
 
