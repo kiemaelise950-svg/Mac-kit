@@ -1,4 +1,13 @@
-# Transformez votre bureau Ubuntu en environnement macOS Tahoe
+# Tahoe Kit — le bureau macOS Tahoe sur Ubuntu 26.04
+
+[![Dernière release](https://img.shields.io/github/v/release/kiemaelise950-svg/tahoe-kit?label=release&color=1668e3)](https://github.com/kiemaelise950-svg/tahoe-kit/releases/latest)
+[![Licence GPL-3.0](https://img.shields.io/badge/licence-GPL--3.0-1668e3.svg)](LICENSE)
+[![Ubuntu 26.04 LTS](https://img.shields.io/badge/Ubuntu-26.04%20LTS-E95420.svg)](https://ubuntu.com/)
+[![GNOME 50 · Wayland](https://img.shields.io/badge/GNOME-50%20%C2%B7%20Wayland-4a86cf.svg)](https://www.gnome.org/)
+
+**Tahoe Kit** transforme **Ubuntu 26.04 LTS** (GNOME 50, Wayland) en bureau **macOS Tahoe** : thème MacTahoe, icônes, dock flottant, flou Liquid Glass et écran de connexion GDM, en une ligne et avec retour propre à Ubuntu.
+
+**[Site officiel (français)](https://kiemaelise950-svg.github.io/tahoe-kit/) · [Landing page (English)](https://kiemaelise950-svg.github.io/tahoe-kit/en/) · [English README](README.en.md)**
 
 ![Bureau Tahoe sur Ubuntu 26.04](docs/assets/tahoe-desktop.webp)
 *Bureau et centre de contrôle — Dock masquable Dash2Dock, flou du shell, icônes MacTahoe et réglages rapides Liquid Glass sur Ubuntu 26.04 (Wayland).*
@@ -7,20 +16,34 @@
 *Fenêtres et réglages GTK — Barre latérale sombre, boutons de fenêtre à gauche et contrôles unifiés MacTahoe.*
 
 [![Démonstration vidéo de Tahoe Kit (59 secondes)](docs/assets/demo-poster.webp)](docs/assets/demo.mp4)
-*Démonstration en mouvement (59 s) — [Lire la vidéo (MP4)](docs/assets/demo.mp4) enregistrée sur Ubuntu 26.04 avec Tahoe Kit 0.2.0 : dock flottant, centre de contrôle Liquid Glass et réglages système.*
+*Démonstration en mouvement (59 s) — [Lire la vidéo (MP4)](docs/assets/demo.mp4) enregistrée sur Ubuntu 26.04 avec Tahoe Kit 0.2.2 : dock flottant, centre de contrôle Liquid Glass et réglages système.*
 
 Installe un bureau **macOS Tahoe** complet sur **Ubuntu 26.04**, en une ligne,
-avec retour à Ubuntu d'origine tout aussi simple.
+avec retour à Ubuntu d'origine tout aussi simple. Aperçu, [démo vidéo](https://kiemaelise950-svg.github.io/tahoe-kit/#demo) et [FAQ](https://kiemaelise950-svg.github.io/tahoe-kit/#faq) sur le [site du projet](https://kiemaelise950-svg.github.io/tahoe-kit/).
 
 > Projet non officiel, sans affiliation avec Apple. Les thèmes utilisés sont
 > sous licence GPL-3 ; les fonds d'écran Apple ne sont jamais redistribués.
 >
 > English README: [README.en.md](README.en.md)
 
+## Pourquoi Tahoe Kit ?
+
+- **Thème macOS Tahoe pour Ubuntu 26.04** : MacTahoe GTK 3/4, GNOME Shell,
+  icônes, curseur et GDM assortis.
+- **Liquid Glass mesuré** : flou réservé au panneau, aux menus et au dock ; les
+  surfaces de contenu restent lisibles.
+- **Une ligne vérifiée** : archive de release contrôlée en SHA-256, aucune
+  compilation manuelle de thème.
+- **Retour propre** : sauvegarde ciblée des seules clés et fichiers modifiés,
+  puis `tahoe uninstall` restaure l'état d'origine.
+- **Sous 6 Go de RAM** : le mode léger est activé automatiquement (flou
+  applicatif coupé, une seule variante de thème).
+- **Pensé pour Wayland** : conçu pour GNOME 50 sur Ubuntu 26.04 LTS.
+
 ## Installation
 
 ```bash
-curl -fsSL https://github.com/kiemaelise950-svg/Mac-kit/releases/latest/download/i \
+curl -fsSL https://github.com/kiemaelise950-svg/tahoe-kit/releases/latest/download/i \
   -o /tmp/tahoe && bash /tmp/tahoe
 ```
 
@@ -167,7 +190,7 @@ Colle la sortie dans une issue GitHub avec le journal du kit.
 ## Développement
 
 ```bash
-git clone https://github.com/kiemaelise950-svg/Mac-kit
+git clone https://github.com/kiemaelise950-svg/tahoe-kit
 cd tahoe-kit
 ./tests/shellcheck.sh
 TAHOE_DEV_DIR="$PWD" ./i --help
@@ -194,7 +217,7 @@ git push origin v0.2.2
 ```
 
 Le workflow `.github/workflows/release.yml` refuse de publier si le placeholder
-`kiemaelise950-svg/Mac-kit` est encore présent, si le tag ne correspond pas à `VERSION`,
+`TON-USER/tahoe-kit` est encore présent, si le tag ne correspond pas à `VERSION`,
 ou si le smoke test échoue. Il publie `i`, `tahoe-kit.tar.gz` et
 `tahoe-kit.tar.gz.sha256`, puis retélécharge la release publique pour la tester.
 
@@ -203,11 +226,19 @@ Publication manuelle (secours) :
 ```bash
 gh release create v0.2.2 dist/tahoe-kit.tar.gz \
   dist/tahoe-kit.tar.gz.sha256 dist/i \
-  --title "Tahoe Kit 0.2.2" --notes-file CHANGELOG.md
+  --title "Tahoe Kit 0.2.2 — macOS Tahoe pour Ubuntu 26.04" --notes-file CHANGELOG.md
 ```
 
 Puis dans **Settings → Pages**, choisir la branche `main` et le dossier
-`/docs` : la page avec la ligne unique et le bouton « Copier » est prête.
+`/docs` : la page française (`/`), la page anglaise (`/en/`), `robots.txt`,
+`sitemap.xml` et `llms.txt` sont servis par GitHub Pages.
+
+Après un déploiement, soumettre les pages à IndexNow (Bing, Yandex, Seznam,
+Naver) :
+
+```bash
+./scripts/indexnow.sh
+```
 
 Pour tester le bootstrap sans publier, ou pour l'héberger toi-même :
 

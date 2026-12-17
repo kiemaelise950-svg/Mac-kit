@@ -1,15 +1,42 @@
-# Tahoe Kit
+# Tahoe Kit — the macOS Tahoe desktop on Ubuntu 26.04
 
-Install a complete **macOS Tahoe** desktop on **Ubuntu 26.04**, with a single
-command, and return to stock Ubuntu just as easily.
+[![Latest release](https://img.shields.io/github/v/release/kiemaelise950-svg/tahoe-kit?label=release&color=1668e3)](https://github.com/kiemaelise950-svg/tahoe-kit/releases/latest)
+[![GPL-3.0 license](https://img.shields.io/badge/license-GPL--3.0-1668e3.svg)](LICENSE)
+[![Ubuntu 26.04 LTS](https://img.shields.io/badge/Ubuntu-26.04%20LTS-E95420.svg)](https://ubuntu.com/)
+[![GNOME 50 · Wayland](https://img.shields.io/badge/GNOME-50%20%C2%B7%20Wayland-4a86cf.svg)](https://www.gnome.org/)
+
+**Tahoe Kit** turns **Ubuntu 26.04 LTS** (GNOME 50, Wayland) into a **macOS Tahoe** desktop: MacTahoe theme, icons, floating dock, Liquid Glass blur and GDM login screen, installed in one line and cleanly reversible to Ubuntu.
+
+**[Landing page (English)](https://kiemaelise950-svg.github.io/tahoe-kit/en/) · [Site officiel (français)](https://kiemaelise950-svg.github.io/tahoe-kit/) · [README français](README.md)**
+
+![Tahoe desktop on Ubuntu 26.04](docs/assets/tahoe-desktop.webp)
+*Desktop and Control Center — auto-hiding Dash2Dock, shell blur, MacTahoe icons and Liquid Glass quick settings on Ubuntu 26.04 (Wayland).*
+
+![GNOME Settings in Tahoe style](docs/assets/tahoe-settings.webp)
+*GTK windows and settings — dark sidebar, left-aligned window buttons and MacTahoe controls.*
+
+[![Tahoe Kit video demo (59 seconds)](docs/assets/demo-poster.webp)](docs/assets/demo.mp4)
+*59-second demo — [watch the MP4](docs/assets/demo.mp4), recorded on Ubuntu 26.04 with Tahoe Kit 0.2.2: floating dock, Liquid Glass Control Center and system settings.*
+
+Install a complete **macOS Tahoe** desktop on **Ubuntu 26.04** with one command,
+and return to stock Ubuntu just as easily. Preview, [video demo](https://kiemaelise950-svg.github.io/tahoe-kit/en/#demo) and [FAQ](https://kiemaelise950-svg.github.io/tahoe-kit/en/#faq) are on the [project site](https://kiemaelise950-svg.github.io/tahoe-kit/en/).
 
 > Unofficial project, not affiliated with Apple. Themes are GPL-3; Apple
 > wallpapers are never redistributed.
 
+## Why Tahoe Kit?
+
+- **macOS Tahoe theme for Ubuntu 26.04**: matching MacTahoe GTK 3/4, GNOME Shell, icons, cursor and GDM.
+- **Measured Liquid Glass**: blur reserved for the panel, menus and dock; content surfaces stay readable.
+- **Verified one-liner**: release archive checked against SHA-256, no manual theme build.
+- **Clean rollback**: only the keys and files that are changed get backed up, then `tahoe uninstall` restores the original state.
+- **Under 6 GB of RAM**: light mode turns on automatically (application blur off, single theme variant).
+- **Wayland first**: built for GNOME 50 on Ubuntu 26.04 LTS.
+
 ## Install
 
 ```bash
-curl -fsSL https://github.com/kiemaelise950-svg/Mac-kit/releases/latest/download/i \
+curl -fsSL https://github.com/kiemaelise950-svg/tahoe-kit/releases/latest/download/i \
   -o /tmp/tahoe && bash /tmp/tahoe
 ```
 
@@ -98,7 +125,7 @@ theme build or before GDM.
 ## Development
 
 ```bash
-git clone https://github.com/kiemaelise950-svg/Mac-kit
+git clone https://github.com/kiemaelise950-svg/tahoe-kit
 cd tahoe-kit
 ./tests/shellcheck.sh
 TAHOE_DEV_DIR="$PWD" ./i --help
@@ -123,8 +150,24 @@ git push origin v0.2.2
 
 The `release.yml` workflow builds the payload, runs the smoke test, publishes
 `i`, `tahoe-kit.tar.gz` and its SHA-256, then tests the public release. It
-refuses to publish while the `kiemaelise950-svg/Mac-kit` placeholder remains or if the
+refuses to publish while the `TON-USER/tahoe-kit` placeholder remains or if the
 tag does not match `VERSION`.
+
+GitHub Pages serves the `docs/` folder: French landing page (`/`), English
+landing page (`/en/`), `robots.txt`, `sitemap.xml` and `llms.txt`. After a
+deployment, submit the pages to IndexNow (Bing, Yandex, Seznam, Naver):
+
+```bash
+./scripts/indexnow.sh
+```
+
+## Links
+
+- [GitHub repository](https://github.com/kiemaelise950-svg/tahoe-kit)
+- [Releases and download](https://github.com/kiemaelise950-svg/tahoe-kit/releases)
+- [English landing page](https://kiemaelise950-svg.github.io/tahoe-kit/en/)
+- [Page française](https://kiemaelise950-svg.github.io/tahoe-kit/)
+- [Discussions](https://github.com/kiemaelise950-svg/tahoe-kit/discussions)
 
 ## License
 

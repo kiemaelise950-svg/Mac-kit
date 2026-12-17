@@ -1,0 +1,5 @@
+# Tahoe Kit — macOS Tahoe sur Ubuntu 26.04
+User-agent: *
+Allow: /
+
+Sitemap: https://kiemaelise950-svg.github.io/tahoe-kit/sitemap.xml

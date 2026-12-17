@@ -1,0 +1,35 @@
+# Tahoe Kit
+
+> Tahoe Kit installe un bureau macOS Tahoe complet sur Ubuntu 26.04 LTS (GNOME 50, Wayland) en une ligne, avec sauvegarde ciblée et retour propre à Ubuntu.
+
+Le projet est un installateur en ligne de commande à menu numéroté, publié sous licence GPL-3.0. Il applique un thème GTK et GNOME Shell MacTahoe, des icônes MacTahoe, un dock flottant Dash2Dock masquable, un flou Liquid Glass (Blur my Shell) pour le panneau et les menus, un thème Firefox façon Safari, le lanceur ULauncher et un écran de connexion GDM Tahoe. Les fonds d'écran Apple ne sont jamais redistribués et le projet n'est pas affilié à Apple.
+
+## Pages
+
+- [Accueil (français)](https://kiemaelise950-svg.github.io/tahoe-kit/): aperçu, démonstration vidéo de 59 secondes, composants, installation en trois étapes, désinstallation, FAQ.
+- [Home (English)](https://kiemaelise950-svg.github.io/tahoe-kit/en/): overview, 59-second demo, components, three-step install, clean uninstall, FAQ.
+
+## Installation
+
+```bash
+curl -fsSL https://github.com/kiemaelise950-svg/tahoe-kit/releases/latest/download/i \
+  -o /tmp/tahoe && bash /tmp/tahoe
+```
+
+Prérequis : Ubuntu 26.04 LTS, GNOME 50, session Wayland, à partir de 4 Go de RAM (mode léger automatique sous 6 Go), environ 3 Go d'espace libre en mode minimal et 5 Go en mode complet. Un menu permet d'installer, réparer, reprendre une installation interrompue ou revenir à Ubuntu d'origine (`tahoe uninstall`).
+
+## Documentation
+
+- [README (français)](https://github.com/kiemaelise950-svg/tahoe-kit/blob/main/README.md)
+- [README (English)](https://github.com/kiemaelise950-svg/tahoe-kit/blob/main/README.en.md)
+- [Journal des modifications](https://github.com/kiemaelise950-svg/tahoe-kit/blob/main/CHANGELOG.md)
+- [Releases GitHub](https://github.com/kiemaelise950-svg/tahoe-kit/releases)
+- [Licence GPL-3.0](https://github.com/kiemaelise950-svg/tahoe-kit/blob/main/LICENSE)
+- [Crédits des composants](https://github.com/kiemaelise950-svg/tahoe-kit/blob/main/NOTICE)
+
+## FAQ
+
+- **Compatibilité** : Ubuntu 26.04 LTS avec GNOME 50 sous Wayland uniquement (les versions antérieures sont bloquées par le préflight, `--ignore-os` existe à vos risques).
+- **RAM** : à partir de 4 Go ; sous 6 Go, le mode léger désactive le flou des applications et compile une seule variante du thème.
+- **Reprise** : la phase en cours est enregistrée dans `~/.local/state/tahoe-kit/` ; le menu propose de reprendre via `tahoe resume`.
+- **Réversibilité** : sauvegarde ciblée des clés et fichiers modifiés, GDM sauvegardé, neuf phases idempotentes, retour à Ubuntu d'origine via `tahoe uninstall`.

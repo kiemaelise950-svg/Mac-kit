@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 # Tahoe Kit — bootstrap (point d'entrée de la ligne unique)
 #
-#   curl -fsSL https://github.com/kiemaelise950-svg/Mac-kit/releases/latest/download/i \
+#   curl -fsSL https://github.com/kiemaelise950-svg/tahoe-kit/releases/latest/download/i \
 #     -o /tmp/tahoe && bash /tmp/tahoe
 #
 # Le script télécharge le paquet versionné, vérifie son SHA-256,
 # l'extrait puis lance le vrai programme.
 set -Eeuo pipefail
 
-REPO="${TAHOE_REPO:-kiemaelise950-svg/Mac-kit}"
+REPO="${TAHOE_REPO:-kiemaelise950-svg/tahoe-kit}"
 CHANNEL="${TAHOE_CHANNEL:-latest}"
 DEST="${TAHOE_HOME:-$HOME/.local/share/tahoe-kit}"
 
