@@ -2,4 +2,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://kiemaelise950-svg.github.io/tahoe-kit/sitemap.xml
+Sitemap: https://kiemaelise950-svg.github.io/tahoe-kit/sitemap-tahoe-kit.xml

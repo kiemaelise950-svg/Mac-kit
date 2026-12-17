@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:xhtml="http://www.w3.org/1999/xhtml"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"
+        xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">
+  <url>
+    <loc>https://kiemaelise950-svg.github.io/tahoe-kit/</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://kiemaelise950-svg.github.io/tahoe-kit/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://kiemaelise950-svg.github.io/tahoe-kit/en/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kiemaelise950-svg.github.io/tahoe-kit/"/>
+    <image:image>
+      <image:loc>https://kiemaelise950-svg.github.io/tahoe-kit/assets/tahoe-desktop.webp</image:loc>
+      <image:title>Bureau macOS Tahoe sur Ubuntu 26.04 avec Tahoe Kit</image:title>
+      <image:caption>Dock flottant Dash2Dock, centre de contrôle Liquid Glass et icônes MacTahoe sur Ubuntu 26.04.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://kiemaelise950-svg.github.io/tahoe-kit/assets/tahoe-settings.webp</image:loc>
+      <image:title>Réglages GNOME au style macOS Tahoe</image:title>
+      <image:caption>Fenêtres GTK MacTahoe, barre latérale sombre et boutons de fenêtre à gauche.</image:caption>
+    </image:image>
+    <video:video>
+      <video:thumbnail_loc>https://kiemaelise950-svg.github.io/tahoe-kit/assets/demo-poster.webp</video:thumbnail_loc>
+      <video:title>Démonstration de Tahoe Kit sur Ubuntu 26.04</video:title>
+      <video:description>59 secondes de démonstration : dock flottant, centre de contrôle Liquid Glass et réglages système de Tahoe Kit sur Ubuntu 26.04.</video:description>
+      <video:content_loc>https://kiemaelise950-svg.github.io/tahoe-kit/assets/demo.mp4</video:content_loc>
+      <video:duration>59</video:duration>
+      <video:publication_date>2026-12-15T02:34:00+01:00</video:publication_date>
+      <video:family_friendly>yes</video:family_friendly>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://kiemaelise950-svg.github.io/tahoe-kit/en/</loc>
+    <lastmod>2026-12-17</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://kiemaelise950-svg.github.io/tahoe-kit/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://kiemaelise950-svg.github.io/tahoe-kit/en/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://kiemaelise950-svg.github.io/tahoe-kit/"/>
+    <image:image>
+      <image:loc>https://kiemaelise950-svg.github.io/tahoe-kit/assets/tahoe-desktop.webp</image:loc>
+      <image:title>macOS Tahoe desktop on Ubuntu 26.04 with Tahoe Kit</image:title>
+      <image:caption>Floating Dash2Dock, Liquid Glass Control Center and MacTahoe icons on Ubuntu 26.04.</image:caption>
+    </image:image>
+    <image:image>
+      <image:loc>https://kiemaelise950-svg.github.io/tahoe-kit/assets/tahoe-settings.webp</image:loc>
+      <image:title>GNOME Settings in the macOS Tahoe style</image:title>
+      <image:caption>MacTahoe GTK windows, dark sidebar and left-aligned window buttons.</image:caption>
+    </image:image>
+    <video:video>
+      <video:thumbnail_loc>https://kiemaelise950-svg.github.io/tahoe-kit/assets/demo-poster.webp</video:thumbnail_loc>
+      <video:title>Tahoe Kit demo on Ubuntu 26.04</video:title>
+      <video:description>59-second demo: floating dock, Liquid Glass Control Center and system settings of Tahoe Kit on Ubuntu 26.04.</video:description>
+      <video:content_loc>https://kiemaelise950-svg.github.io/tahoe-kit/assets/demo.mp4</video:content_loc>
+      <video:duration>59</video:duration>
+      <video:publication_date>2026-12-15T02:34:00+01:00</video:publication_date>
+      <video:family_friendly>yes</video:family_friendly>
+    </video:video>
+  </url>
+</urlset>

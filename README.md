@@ -231,7 +231,8 @@ gh release create v0.2.2 dist/tahoe-kit.tar.gz \
 
 Puis dans **Settings → Pages**, choisir la branche `main` et le dossier
 `/docs` : la page française (`/`), la page anglaise (`/en/`), `robots.txt`,
-`sitemap.xml` et `llms.txt` sont servis par GitHub Pages.
+`sitemap-tahoe-kit.xml` (alias `sitemap.xml`) et `llms.txt` sont servis par
+GitHub Pages.
 
 Après un déploiement, soumettre les pages à IndexNow (Bing, Yandex, Seznam,
 Naver) :

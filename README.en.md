@@ -154,7 +154,8 @@ refuses to publish while the `TON-USER/tahoe-kit` placeholder remains or if the
 tag does not match `VERSION`.
 
 GitHub Pages serves the `docs/` folder: French landing page (`/`), English
-landing page (`/en/`), `robots.txt`, `sitemap.xml` and `llms.txt`. After a
+landing page (`/en/`), `robots.txt`, `sitemap-tahoe-kit.xml` (alias
+`sitemap.xml`) and `llms.txt`. After a
 deployment, submit the pages to IndexNow (Bing, Yandex, Seznam, Naver):
 
 ```bash
